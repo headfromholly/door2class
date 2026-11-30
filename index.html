@@ -1951,7 +1951,7 @@ function renderGlance(list,cond){
   el.innerHTML=`<div class="gl-head"><b>한눈에 비교</b><button type="button" class="gl-when" data-when aria-haspopup="dialog">${esc(whenLabel())} ▾</button><button type="button" class="gl-reset" data-reset>↺ 초기화</button><span class="gl-sub2">${esc(title)} · 짧은 순 · 누르면 자세히</span></div>`+
     rows.map(r=>{const M=MODES[r.mode], open=glanceOpen===r.mode;
       const head=r.off
-        ? `<span class="gl-name">${M.icon} ${M.short||M.name}</span><span class="gl-min">—</span><span class="gl-bar"></span><span class="gl-sub">이 시간엔 운행 없음 <span class="gl-chev">▾</span></span>`
+        ? `<span class="gl-name">${M.icon} ${M.short||M.name}</span><span class="gl-min">—</span><span class="gl-bar"></span><span class="gl-sub">${esc(r.short||'이 시간엔 운행 없음')} <span class="gl-chev">▾</span></span>`
         : `<span class="gl-name">${M.icon} ${M.short||M.name}</span><span class="gl-min"><b>${dur(r)}</b>분</span><span class="gl-bar"><i style="width:${Math.max(4,dur(r)/mx*100)}%;background:${M.c}"></i></span><span class="gl-sub">${cond==='arrive'?hm(r.leave)+' 출발':hm(r.arrive)+' 도착'} · ${r.cost?won(r.cost):'무료'} <span class="gl-chev">▾</span></span>`;
       return `<div class="gl-item${open?' open':''}"><button type="button" class="gl-row${r.off?' off':''}${!r.off&&dur(r)===fastest?' best':''}" data-m="${r.mode}" aria-expanded="${open}">${head}</button><div class="gl-detail"${open?'':' hidden'}>${card(r)}${r.off?'':`<button type="button" class="nav-go" data-nav="${r.mode}">▶ 출발하기 <small>${M.short||M.name} · 남은 시간 실시간 안내</small></button>`}</div></div>`;}).join('');
   window.__glRows=rows;
@@ -2193,6 +2193,18 @@ function applyTimeRules(r){
         if([12,1,2].includes(tripMonth())) m.warn=(m.warn?m.warn+' · ':'')+'동절기 운영 중단 확인'; }
       return true; });
   }; }
+
+// ---------- 버스·셔틀: 막차가 끊겨 다음 차가 한참 뒤(다음 날 첫차 등)면 '운행 없음(막차 끊김)'으로, 참고로 다음 차 시각은 보여 줌 ----------
+{ const _t=transit; transit=function(mode,ctx){
+    const r=_t(mode,ctx); if(!r) return r;
+    if(r.off){ r.short=ctx.cond==='depart'?'운행 없음 (막차 끊김)':'운행 없음 (첫차 전)'; return r; }
+    const name=mode==='shuttle'?'셔틀':'버스', wait=(r.segs||[]).find(s=>s.k==='wait')?.m||0;
+    const board=r.leave+(r.segs||[]).slice(0,2).reduce((a,s)=>a+s.m,0);
+    if(ctx.cond==='depart'&&wait>120)
+      return {mode,off:true,short:`운행 없음 (막차 끊김) · 다음 차 ${hm(board)}`,reason:`막차가 끊겼어요. 다음 ${name}는 ${hm(board)} 출발 → ${hm(r.arrive)} 도착이에요(참고).`};
+    if(ctx.cond==='arrive'&&ctx.T-r.arrive>180)
+      return {mode,off:true,short:`맞는 차 없음 · 마지막 ${hm(r.arrive)} 도착`,reason:`이 시각에 맞춰 갈 ${name}가 없어요. 가장 가까운 편은 ${hm(board)} 출발 → ${hm(r.arrive)} 도착이에요(참고).`};
+    return r; }; }
 
 // ---------- 출발하기: 실시간 '남은 시간' 안내 (GPS, 안 되면 타이머) ----------
 // 남은 시간 = 지금 위치에서 목적지까지 직선거리 × (계획 소요시간 ÷ 출발지-목적지 직선거리)
