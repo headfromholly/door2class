@@ -311,6 +311,11 @@ body.nav-on{padding-bottom:260px}
 .nv-paused{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-weight:700;font-size:13.5px}
 .nv-link{border:0;background:transparent;color:var(--accent);text-decoration:underline;font:inherit;font-size:12.5px;cursor:pointer;padding:0 0 0 6px}
 #cList button.cdel{border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12px;color:var(--warn);background:var(--bg)}#cList button.cdel.arm{background:var(--warn);color:#fff;border-color:var(--warn)}
+.gl-bar{display:flex;gap:1px}.gl-bar i{border-radius:0!important}.gl-bar i:first-child{border-radius:6px 0 0 6px!important}.gl-bar i:last-child{border-radius:0 6px 6px 0!important}.gl-bar i:only-child{border-radius:6px!important}
+.gl-bar i.sg-walk{background:repeating-linear-gradient(135deg,var(--walk) 0 5px,color-mix(in srgb,var(--walk) 70%,#fff) 5px 8px)!important}
+.gl-bar i.sg-wait{background:var(--wait)!important}
+.gl-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);margin:2px 0 4px}.gl-legend i{display:inline-block;width:18px;height:8px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.sg-note{color:var(--ink);font-weight:600}
 .gl-reset{margin-left:auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}.gl-reset:hover{border-color:var(--accent)}
 .gl-item{border-radius:10px}.gl-item .gl-row{width:100%}.gl-item.open{background:var(--accent-soft)}
 .gl-chev{display:inline-block;margin-left:4px;transition:transform .15s}.gl-item.open .gl-chev{transform:rotate(180deg)}
@@ -1962,11 +1967,11 @@ function renderGlance(list,cond){
   const T0=toMin($('#time').value||'10:00');
   const title=`${$('#from').selectedOptions[0]?.text||''} → ${$('#to').selectedOptions[0]?.text||''}`;
   // 줄을 누르면 그 줄 바로 아래에 자세한 내용(구간·요금·다른 편)이 펼쳐짐 — 아래 카드 목록은 숨김
-  el.innerHTML=`<div class="gl-head"><b>한눈에 비교</b><button type="button" class="gl-when" data-when aria-haspopup="dialog">${esc(whenLabel())} ▾</button><button type="button" class="gl-reset" data-reset>↺ 초기화</button><span class="gl-sub2">${esc(title)} · 짧은 순 · 누르면 자세히</span></div>`+
+  el.innerHTML=`<div class="gl-head"><b>한눈에 비교</b><button type="button" class="gl-when" data-when aria-haspopup="dialog">${esc(whenLabel())} ▾</button><button type="button" class="gl-reset" data-reset>↺ 초기화</button><span class="gl-sub2">${esc(title)} · 짧은 순 · 누르면 자세히</span></div><div class="gl-legend"><span><i class="sg-walk" style="background:repeating-linear-gradient(135deg,var(--walk) 0 5px,color-mix(in srgb,var(--walk) 70%,#fff) 5px 8px)"></i>걷기</span><span><i style="background:var(--wait)"></i>기다림</span><span><i style="background:var(--ink);opacity:.55"></i>탑승(수단 색)</span></div>`+
     rows.map(r=>{const M=MODES[r.mode], open=glanceOpen===r.mode;
       const head=r.off
         ? `<span class="gl-name">${M.icon} ${M.short||M.name}</span><span class="gl-min">—</span><span class="gl-bar"></span><span class="gl-sub">${esc(r.short||'이 시간엔 운행 없음')} <span class="gl-chev">▾</span></span>`
-        : `<span class="gl-name">${M.icon} ${M.short||M.name}</span><span class="gl-min"><b>${dur(r)}</b>분</span><span class="gl-bar"><i style="width:${Math.max(4,dur(r)/mx*100)}%;background:${M.c}"></i></span><span class="gl-sub">${cond==='arrive'?hm(r.leave)+' 출발':hm(r.arrive)+' 도착'} · ${r.cost?won(r.cost):'무료'} <span class="gl-chev">▾</span></span>`;
+        : `<span class="gl-name">${M.icon} ${M.short||M.name}</span><span class="gl-min"><b>${dur(r)}</b>분</span><span class="gl-bar" title="${esc(segTitle(r))}">${segBar(r,mx,M.c)}</span><span class="gl-sub">${segNote(r)}${cond==='arrive'?hm(r.leave)+' 출발':hm(r.arrive)+' 도착'} · ${r.cost?won(r.cost):'무료'} <span class="gl-chev">▾</span></span>`;
       return `<div class="gl-item${open?' open':''}"><button type="button" class="gl-row${r.off?' off':''}${!r.off&&dur(r)===fastest?' best':''}" data-m="${r.mode}" aria-expanded="${open}">${head}</button><div class="gl-detail"${open?'':' hidden'}>${card(r)}${r.off?'':`<button type="button" class="nav-go" data-nav="${r.mode}">▶ 출발하기 <small>${M.short||M.name} · 남은 시간 실시간 안내</small></button>`}</div></div>`;}).join('');
   window.__glRows=rows;
   $('#cards').innerHTML=''; $('#cards').hidden=true;
@@ -2232,6 +2237,17 @@ function lastTraceHtml(){
     <circle cx="${X(a)}" cy="${Y(a)}" r="6" fill="#286652" stroke="#fff" stroke-width="2"/><circle cx="${X(b)}" cy="${Y(b)}" r="7" fill="#af4b32" stroke="#fff" stroke-width="2"/></svg>
     ${spdLegend(mode)}</div>`;
 }
+
+// ---------- 한눈에 비교 막대: 걷기(흰색·회색 줄무늬)·기다림(회색)·탑승(수단 색)을 나눠 그림 ----------
+// 버스는 '내린 정류장 → 건물'까지 걷는 시간이 이미 포함돼 있는데, 막대 한 색이라 안 보였음 → 구간별로 보이게
+function segParts(r){ const t={walk:0,wait:0,ride:0}; for(const s of r.segs||[]) t[s.k]=(t[s.k]||0)+s.m; return t; }
+function segBar(r,mx,col){
+  const segs=(r.segs||[]).filter(s=>s.m>0); if(!segs.length) return `<i style="width:${Math.max(4,(r.arrive-r.leave)/mx*100)}%;background:${col}"></i>`;
+  return segs.map(s=>`<i class="sg-${s.k}" style="width:${Math.max(1.5,s.m/mx*100)}%;${s.k==='ride'?'background:'+col:''}"></i>`).join('');
+}
+function segTitle(r){ return (r.segs||[]).filter(s=>s.m>0).map(s=>`${({walk:'걷기',wait:'기다림',ride:'탑승'})[s.k]} ${s.m}분 · ${s.l}`).join('\n'); }
+function segNote(r){ if(!['bus','shuttle','bike'].includes(r.mode)) return ''; const t=segParts(r);
+  return `<span class="sg-note">${r.mode==='bike'?'자전거':'탑승'} ${t.ride}분 + 걷기 ${t.walk}분${t.wait?' + 대기 '+t.wait+'분':''}</span> · `; }
 
 // ---------- 출발하기: 실시간 '남은 시간' 안내 (GPS, 안 되면 타이머) ----------
 // 남은 시간 = 지금 위치에서 목적지까지 직선거리 × (계획 소요시간 ÷ 출발지-목적지 직선거리)
