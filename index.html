@@ -294,6 +294,11 @@ body.nav-on{padding-bottom:260px}
 .nv-status{margin-top:6px;font-size:12.5px;color:var(--muted)}
 .nv-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
 @media (prefers-reduced-motion:reduce){.nv-bar i{transition:none}}
+.nv-ask{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13.5px}.nv-ask-b{display:flex;gap:8px;margin-top:8px}
+.rec-intro{margin:4px 2px 10px}.rec-demand summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}.rec-demand summary::-webkit-details-marker{display:none}.rec-demand[open] summary{margin-bottom:8px}
+#tab-rec[hidden]{display:none}
+.when-form{display:flex;flex-direction:column;gap:4px}.when-form .gl-when{align-self:flex-start;font-size:14px;padding:8px 14px}
+.ocr-amb{display:block;color:#b35c00;font-weight:700;font-size:11.5px;margin-top:2px}
 .gl-reset{margin-left:auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}.gl-reset:hover{border-color:var(--accent)}
 .gl-item{border-radius:10px}.gl-item .gl-row{width:100%}.gl-item.open{background:var(--accent-soft)}
 .gl-chev{display:inline-block;margin-left:4px;transition:transform .15s}.gl-item.open .gl-chev{transform:rotate(180deg)}
@@ -704,7 +709,7 @@ function campusOnly(fromB,toB,wf,gps){
 
 let taxiShare=1, yTaxiMode='solo';
 function render(){
-  syncPickers();
+  syncPickers(); updateWhenBtn();
   const from=$('#from').value,to=$('#to').value,day=$('#day').value,cond=$('#cond').value,T0=toMin($('#time').value||'10:30'),wf=+$('#speed').value,margin=cond==='arrive'?+$('#margin').value:0,T=T0-margin;
   $('#marginHint').textContent=cond==='arrive'?'목적지에 이만큼 일찍 도착하도록 계산해요':'‘이 시각까지 도착’일 때 적용돼요';
   if($('#from').value!=='__search')prevSel.from=$('#from').value; if($('#to').value!=='__search')prevSel.to=$('#to').value;
@@ -767,7 +772,7 @@ function card(r){
     const sub=n>1?`다른 승객 ${n}명 합승 · 한 대 총 ${won(P.yonseiTaxiShare[n])}<br>한 명이 결제하고 나머지가 송금`:'혼자 탈 때';
     costHtml=`<b>${n>1?'1인 약 ':''}${won(r.cost)}</b><small>${sub}</small><div class="yseg" role="group" aria-label="연세택시 탑승 인원">${[['solo','혼자'],['s2','2명 합승'],['s3','3명 합승']].map(([v,t])=>`<button type="button" data-y="${v}" class="${yTaxiMode===v?'on':''}">${t}</button>`).join('')}</div>`;}
   else if(r.mode==='bus') costHtml+=`<small>교통카드 성인</small>`;
-  else if(r.mode==='bike') costHtml+=`<small>15분당 1,000원</small>`;
+  else if(r.mode==='bike') costHtml+=`<small>기본 15분 1,000원 · 초과 1분당 100원</small>`;
   return `<div class="card" style="--c:${M.c}">
     <div><div class="mname"><span>${M.icon}</span>${M.name}</div><div class="badges">${badges}</div></div>
     <div><div class="times"><b>${hm(r.leave)}</b> 출발 → <b>${hm(r.arrive)}</b> 도착 · 총 ${total}분 ${r.basis.map(b=>`<span class="basis">${b}</span>`).join('')}</div>
@@ -1145,7 +1150,7 @@ function drawCampusLeaflet(sel){
 function initTabs(){
   const show=name=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
-    $('#tab-route').hidden=name!=='route'; $('#tab-tt').hidden=name!=='tt';
+    $('#tab-route').hidden=name!=='route'; $('#tab-tt').hidden=name!=='tt'; if($('#tab-rec')) $('#tab-rec').hidden=name!=='rec';
     try{localStorage.setItem('d2c-tab',name);}catch(e){}
     setTimeout(()=>{
       if(name==='tt'){renderTT(); if(!ttMap)mountTTMap(); else ttMap.invalidateSize(); drawTTMap();}
@@ -1158,7 +1163,7 @@ function initTabs(){
     TT.day='월'; show('tt'); return;
   }
   let last='route'; try{last=localStorage.getItem('d2c-tab')||'route';}catch(e){}
-  if(last==='tt') show('tt');
+  if(last==='tt'||last==='rec') show(last);
 }
 
 // ===================== 내 시간표로 추천 =====================
@@ -1400,7 +1405,7 @@ function findBlocks(cv,xr){
   const col=new Int16Array(gw*gh*3).fill(-1), on=new Uint8Array(gw*gh);
   for(let gy=0;gy<gh;gy++)for(let gx=gxa;gx<=gxb;gx++){
     const px=Math.min(W-1,gx*cs+1),py=Math.min(H-1,gy*cs+1),i=(py*W+px)*4,r=d[i],g=d[i+1],b=d[i+2];
-    if(Math.max(r,g,b)-Math.min(r,g,b)>=35){const k=gy*gw+gx;on[k]=1;col[k*3]=r;col[k*3+1]=g;col[k*3+2]=b;}
+    if(Math.max(r,g,b)-Math.min(r,g,b)>=8){ /* 아주 옅은 칸(채플 등)도 잡도록 8 */const k=gy*gw+gx;on[k]=1;col[k*3]=r;col[k*3+1]=g;col[k*3+2]=b;}
   }
   // 글자 때문에 생긴 구멍 메우기
   const fill=new Uint8Array(on);
@@ -1413,7 +1418,7 @@ function findBlocks(cv,xr){
     while(q.length){const c=q.pop(),x=c%gw,y=(c/gw)|0; n++; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
       for(const nb of [x>0?c-1:-1,x<gw-1?c+1:-1,c-gw,c+gw]){
         if(nb<0||nb>=gw*gh||seen[nb]||!fill[nb]) continue;
-        if(Math.abs(col[nb*3]-sr)+Math.abs(col[nb*3+1]-sg)+Math.abs(col[nb*3+2]-sb)>60) continue; // 다른 색 = 다른 수업
+        if(Math.abs(col[nb*3]-sr)+Math.abs(col[nb*3+1]-sg)+Math.abs(col[nb*3+2]-sb)>18) continue; // 다른 색 = 다른 수업 (붙어 있는 옅은 노랑·살구색도 구분)
         seen[nb]=1; q.push(nb);}}
     const bw=(x1-x0+1)*cs,bh=(y1-y0+1)*cs;
     if(bw>(xr?(xr[1]-xr[0])*0.5:W*0.05)&&bh>H*0.02&&n>0.55*(x1-x0+1)*(y1-y0+1)) boxes.push({x0:x0*cs,y0:y0*cs,x1:Math.min(W,(x1+1)*cs),y1:Math.min(H,(y1+1)*cs),rgb:[sr,sg,sb]});
@@ -1421,19 +1426,39 @@ function findBlocks(cv,xr){
   return boxes;
 }
 // 블록 안 글자만 검게, 배경은 희게 (흰 글자·검은 글자 모두 처리)
-function blockCanvas(cv,b){
-  const pad=3,w=b.x1-b.x0-2*pad,h=b.y1-b.y0-2*pad,src=cv.getContext('2d').getImageData(b.x0+pad,b.y0+pad,w,h),d=src.data;
-  const lum=new Float32Array(w*h); for(let i=0;i<w*h;i++) lum[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
-  const sorted=Array.from(lum).sort((a,c)=>a-c), bg=sorted[(sorted.length/2)|0];
-  const k=Math.max(1.2,Math.min(2.5,560/w)),c=document.createElement('canvas'); c.width=Math.round(w*k)+20; c.height=Math.round(h*k)+20;
-  const t=document.createElement('canvas'); t.width=w; t.height=h; const tx=t.getContext('2d'), out=tx.createImageData(w,h);
-  const hist=new Array(256).fill(0); for(let i=0;i<w*h;i++) hist[Math.min(255,Math.round(lum[i]))]++;
+// 칸 하나를 '먼저 크게 키운 뒤' 흑백으로 (작은 글씨도 획이 뭉개지지 않게). 글씨 키(px)를 맞춰 3~4배 확대
+function blockCanvas(cv,b,scale){
+  const pad=3,w=Math.max(4,b.x1-b.x0-2*pad),h=Math.max(4,b.y1-b.y0-2*pad);
+  const k=scale||Math.max(2,Math.min(4,1000/w));
+  const W=Math.round(w*k),H=Math.round(h*k),t=document.createElement('canvas'); t.width=W; t.height=H;
+  const tx=t.getContext('2d'); tx.imageSmoothingEnabled=true; tx.imageSmoothingQuality='high'; tx.drawImage(cv,b.x0+pad,b.y0+pad,w,h,0,0,W,H);
+  const img=tx.getImageData(0,0,W,H),d=img.data,n=W*H,lum=new Float32Array(n);
+  for(let i=0;i<n;i++) lum[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+  const hist=new Array(256).fill(0); for(let i=0;i<n;i++) hist[Math.min(255,Math.round(lum[i]))]++;
   let sum=0; for(let i=0;i<256;i++) sum+=i*hist[i]; let sB=0,wB=0,best=0,th=128;
-  for(let i=0;i<256;i++){wB+=hist[i]; if(!wB) continue; const wF=w*h-wB; if(!wF) break; sB+=i*hist[i]; const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2; if(v>best){best=v;th=i;}}
-  const textLight=bg<th; // 배경이 어두운 쪽이면 글자가 밝음
-  for(let i=0;i<w*h;i++){const isText=textLight?lum[i]>th:lum[i]<=th; const v=isText?0:255; out.data[i*4]=out.data[i*4+1]=out.data[i*4+2]=v; out.data[i*4+3]=255;}
-  tx.putImageData(out,0,0); const cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height); cx.imageSmoothingEnabled=true; cx.drawImage(t,10,10,w*k,h*k);
-  return c;
+  for(let i=0;i<256;i++){wB+=hist[i]; if(!wB) continue; const wF=n-wB; if(!wF) break; sB+=i*hist[i]; const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2; if(v>best){best=v;th=i;}}
+  let cnt=0; for(let i=0;i<n;i++) if(lum[i]<=th) cnt++; const textLight=cnt>n/2; // 어두운 쪽이 더 많으면 배경이 어두움
+  const c=document.createElement('canvas'); c.width=W+30; c.height=H+30; const cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<n;i++){const isText=textLight?lum[i]>th:lum[i]<=th; d[i*4]=d[i*4+1]=d[i*4+2]=isText?0:255; d[i*4+3]=255;}
+  cx.putImageData(img,15,15); c._k=k; return c;
+}
+// 흑백 칸 이미지에서 글자 줄 위치 찾기 (가로 방향 검은 점 개수)
+function textLines(bc){
+  const W=bc.width,H=bc.height,d=bc.getContext('2d').getImageData(0,0,W,H).data,rows=[];
+  for(let y=0;y<H;y++){let c=0;for(let x=0;x<W;x++) if(d[(y*W+x)*4]<128) c++; rows.push(c);}
+  const out=[];let s=-1; for(let y=0;y<=H;y++){const on=y<H&&rows[y]>1; if(on&&s<0) s=y; if(!on&&s>=0){ if(y-s>=Math.max(6,bc._k*4)) out.push([s,y]); s=-1; }}
+  // 너무 가깝게 끊긴 줄(받침·점)은 합치기
+  const m=[]; for(const l of out){const p=m.at(-1); if(p&&l[0]-p[1]<bc._k*2) p[1]=l[1]; else m.push([...l]);} return m;
+}
+function cropLine(bc,l){const pad=Math.round(bc._k*3),y0=Math.max(0,l[0]-pad),y1=Math.min(bc.height,l[1]+pad),c=document.createElement('canvas');c.width=bc.width;c.height=y1-y0+20;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bc,0,y0,bc.width,y1-y0,0,10,bc.width,y1-y0);return c;}
+// 강의실 표기 바로잡기: OCR이 자주 헷갈리는 글자 → 에브리타임 건물 약자
+const ROOM_FIX={'종':'정','젇':'정','점':'정','컴':'컨','건':'컨','칭':'청','창':'창','챵':'창','뱍':'백','벡':'백'};
+function pickRoom(t){
+  const s=String(t||'').replace(/\s+/g,' ');
+  if(/대\s*강\s*[당당강]/.test(s)) return '대강당';
+  const m=[...s.matchAll(/([가-힣])\s*(B?\d{3,4})/g)].at(-1); if(!m) return null;
+  const ch=ROOM_FIX[m[1]]||m[1]; return ROOM_ABBR[ch]?ch+m[2]:null;
 }
 function lsFit(xs,ys){const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;}const a=sxx?sxy/sxx:0;return {a,b:my-a*mx};}
 function editDist(a,b){const m=a.length,n=b.length,dp=[...Array(m+1)].map((_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)dp[0][j]=j;
@@ -1522,7 +1547,7 @@ function renderOcrReview(){
       <td class="dchk">${DAYS.map(d=>`<label><input type="checkbox" data-k="day" data-d="${d}" data-i="${i}" ${r.days.includes(d)?'checked':''}>${d}</label>`).join('')}</td>
       <td><input type="time" data-k="s" data-i="${i}" value="${mm2t(r.s)}" step="300" aria-label="시작"></td>
       <td><input type="time" data-k="e" data-i="${i}" value="${mm2t(r.e)}" step="300" aria-label="끝"></td>
-      <td><select data-k="b" data-i="${i}" aria-label="건물"><option value="">⚠️ 모름</option>${realB.map(k=>`<option ${k===r.b?'selected':''}>${k}</option>`).join('')}</select></td></tr>`).join('')+
+      <td><select data-k="b" data-i="${i}" aria-label="건물"><option value="">⚠️ 모름</option>${realB.map(k=>`<option ${k===r.b?'selected':''}>${k}</option>`).join('')}</select>${r.amb?'<small class="ocr-amb" title="작은 글씨에서 정(정의관)과 청(청송관)을 헷갈릴 수 있어요">정·청 확인</small>':''}</td></tr>`).join('')+
     `</table></div><div class="row-actions"><button type="button" class="btn ghost" id="ocrCancel">닫기</button><button type="button" class="btn" id="ocrAdd">✔ 선택한 수업 추가</button></div>`;
   $('#ocrReview').querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const r=ocrResult[+el.dataset.i],k=el.dataset.k;
     if(k==='on') r.on=el.checked; else if(k==='name') r.name=el.value.trim(); else if(k==='day'){r.days=DAYS.filter(d=>$('#ocrReview').querySelector(`[data-k="day"][data-d="${d}"][data-i="${el.dataset.i}"]`).checked);}
@@ -1544,11 +1569,14 @@ if(location.hash==='#ocrtest') window.addEventListener('load',()=>setTimeout(asy
 },800));
 
 // ---------- 표 격자 재기: 연회색 선 위치로 요일 칸과 한 시간 높이를 계산 (글자 인식 없이 요일·시각 결정) ----------
-function mergeRuns(arr,gap){const out=[];for(const v of arr){const l=out.at(-1);if(l&&v-l[1]<=gap)l[1]=v;else out.push([v,v]);}return out.map(([a,b])=>(a+b)/2);}
+function mergeRuns(arr,gap,maxW=1e9){const out=[];for(const v of arr){const l=out.at(-1);if(l&&v-l[1]<=gap)l[1]=v;else out.push([v,v]);}return out.filter(([a,b])=>b-a<=maxW).map(([a,b])=>(a+b)/2);}
 const medianOf=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:0;};
 function detectGrid(cv){
   const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageData(0,0,W,H).data;
-  const isLine=(x,y)=>{const i=(y*W+x)*4,r=d[i],g=d[i+1],b=d[i+2];return Math.abs(r-g)<14&&Math.abs(g-b)<14&&r>=165&&r<=249;};
+  // 배경색(가장 흔한 무채색)을 먼저 재고, 그보다 조금 더 어두운 회색만 '선'으로 봄 (PC판은 빈 칸 배경이 연회색 248)
+  const hist=new Uint32Array(256); for(let i=0;i<d.length;i+=4*7){const r=d[i],g=d[i+1],b=d[i+2]; if(Math.abs(r-g)<6&&Math.abs(g-b)<6) hist[r]++;}
+  let bg=255; for(let v=150;v<256;v++) if(hist[v]>hist[bg]) bg=v;
+  const isLine=(x,y)=>{const i=(y*W+x)*4,r=d[i],g=d[i+1],b=d[i+2];return Math.abs(r-g)<7&&Math.abs(g-b)<7&&r>=165&&r<=bg-12;};
   const vc=new Float32Array(W); for(let x=0;x<W;x++){let c=0;for(let y=0;y<H;y+=2) if(isLine(x,y)) c++; vc[x]=c*2;}
   const vmax=Math.max(...vc); let xs=[]; for(let x=0;x<W;x++) if(vc[x]>Math.max(vmax*0.45,H*0.12)) xs.push(x);
   xs=mergeRuns(xs,4); if(xs.length<3) return null;
@@ -1559,7 +1587,8 @@ function detectGrid(cv){
   if(cols.length<3||cols.length>7) return null;
   const gx0=Math.round(cols[0][0]), gx1=Math.round(cols.at(-1)[1]);
   const hc=new Float32Array(H); for(let y=0;y<H;y++){let c=0,n=0;for(let x=gx0;x<gx1;x+=2){n++; if(isLine(x,y)) c++;} hc[y]=c/n;}
-  let ys=[]; for(let y=0;y<H;y++) if(hc[y]>0.3) ys.push(y); ys=mergeRuns(ys,4);
+  // 수업 칸이 선을 가리므로 문턱을 낮추고(0.15), 굵은 회색 띠(PC판 요일 머리줄 배경)는 선이 아니므로 제외
+  let ys=[]; for(let y=0;y<H;y++) if(hc[y]>0.15) ys.push(y); ys=mergeRuns(ys,2,Math.max(6,H*0.012));
   const yg=ys.slice(1).map((y,i)=>y-ys[i]).filter(g=>g>H*0.025); if(!yg.length) return null;
   const rowH=medianOf(yg);
   let firstY=null; for(let i=0;i<ys.length-1;i++) if(Math.abs(ys[i+1]-ys[i]-rowH)<rowH*0.12){firstY=ys[i];break;}
@@ -1576,7 +1605,7 @@ function buildSheet(cv,blocks,g){
   const cellW=330,gap=16,per=3;
   // 글자는 칸 위쪽에 있으므로 긴 칸은 위쪽만 잘라 모든 칸을 비슷한 크기로 키움
   const items=blocks.map((b,i)=>{const w=b.x1-b.x0,h0=b.y1-b.y0,h=Math.min(h0,w*1.05),k=Math.min(cellW/w,260/h,4);return {b:{...b,y1:b.y0+h},n:i+1,w:Math.round(w*k),h:Math.round(h*k)};});
-  const lab={x0:0,y0:Math.max(0,Math.round(g.firstY-8)),x1:Math.max(10,g.gx0),y1:Math.round(g.firstY+g.rowH*0.55)};
+  const lab={x0:0,y0:Math.max(0,Math.round(g.firstY-8)),x1:Math.max(10,g.gx0),y1:Math.round(g.firstY+g.rowH*1.0)};
   const lk=Math.min(5,90/(lab.y1-lab.y0)), lw=(lab.x1-lab.x0)*lk, lh=(lab.y1-lab.y0)*lk;
   const rows=[];for(let i=0;i<items.length;i+=per) rows.push(items.slice(i,i+per));
   const headH=Math.max(lh,60)+30, W=per*(cellW+gap)+gap, H=headH+rows.reduce((a,r)=>a+Math.max(...r.map(x=>x.h))+44+gap,0)+gap;
@@ -1600,6 +1629,16 @@ function finishFound(found,label){
   ocrSay(`${label} 수업 칸 ${found.length}개를 찾아 ${ocrResult.length}과목으로 정리했어요. 요일·시간은 표의 칸 위치로 계산했어요. 틀린 부분은 고친 뒤 추가해 주세요.`);
   renderOcrReview();
 }
+// 왼쪽 눈금 읽기: "9"(시각) 또는 "1교시"(교시, 미래캠퍼스 1교시 = 09:00, 한 교시 = 1시간·수업 50분)
+function parseLabel(v){ const t=String(v??''); if(/교|시/.test(t)&&/\d/.test(t)&&!/^\s*\d{1,2}\s*$/.test(t)){ const n=parseInt(t.replace(/[^0-9]/g,''),10); if(n>=1&&n<=15) return {h:8+n,period:true}; }
+  const h=parseHour(t); return h?{h,period:false}:null; }
+// 눈금 칸의 글자 덩어리가 가로로 길면(예: '1교시') 교시 표, 좁으면('9', '10') 시각 표
+function labelLooksPeriod(cv,g){
+  const bc=blockCanvas(cv,{x0:0,y0:Math.max(0,Math.round(g.firstY)),x1:Math.max(8,Math.round(g.gx0)),y1:Math.round(g.firstY+g.rowH)},3);
+  const W=bc.width,H=bc.height,d=bc.getContext('2d').getImageData(0,0,W,H).data; let x0=W,x1=-1,y0=H,y1=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++) if(d[(y*W+x)*4]<128){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  if(x1<0) return false; return (x1-x0+1)/(y1-y0+1)>2.2;
+}
 function parseHour(v){let h=parseInt(String(v).replace(/[^0-9]/g,''),10); if(!(h>=1&&h<=23)) return null; if(h<7) h+=12; return h;}
 
 async function recognizeWithClaude(sampler,file){
@@ -1610,17 +1649,17 @@ async function recognizeWithClaude(sampler,file){
   const sheet=buildSheet(cv,blocks,g);
   ocrSay(`표에서 수업 칸 ${blocks.length}개를 찾았어요. Claude가 칸 안 글자를 읽는 중… (처음 한 번은 사용 허용 창이 떠요 · 보통 20초~1분)`);
   const lim=await sampler.limits().catch(()=>null), many=(lim?.images?.maxCount||1)>=2;
-  const prompt='첫 번째 이미지는 대학생 시간표 앱(에브리타임) 캡처에서 수업 칸만 잘라 크게 키워 번호(#1, #2 …)를 붙여 모은 것입니다. 맨 위 "시각 →" 옆 그림은 표 첫 줄 왼쪽의 시각 숫자입니다.'+
+  const prompt='첫 번째 이미지는 대학생 시간표 앱(에브리타임) 캡처에서 수업 칸만 잘라 크게 키워 번호(#1, #2 …)를 붙여 모은 것입니다. 맨 위 "시각 →" 옆 그림은 표 첫 줄 왼쪽의 눈금입니다(시각 숫자 "9"이거나 "1교시" 같은 교시).'+
     (many?' 두 번째 이미지는 원래 캡처 전체이니 글자가 흐리면 참고하세요.':'')+
     ' 번호마다 칸 안의 과목명과 강의실을 정확히 읽어 주세요. 과목명이 여러 줄로 나뉘어 있으면 붙여 쓰고, 강의실은 "청574", "창B101"처럼 건물 약자+호수로 적혀 있을 수 있으니 보이는 그대로 적고(없으면 빈 문자열), 교수 이름은 넣지 마세요. 다른 설명 없이 이 JSON만 답하세요: '+
-    '{"firstHour":9,"blocks":[{"n":1,"name":"미적분학","room":"창조관 301"}]}';
+    '{"firstLabel":"9","blocks":[{"n":1,"name":"미적분학","room":"창조관 301"}]} — firstLabel에는 눈금 글자를 보이는 그대로(예: "9", "1교시") 적으세요.';
   let res;
   try{ res=await sampler.json(prompt,{images:many?[await canvasBlob(sheet),file]:await canvasBlob(sheet)}); }
   catch(e){ ocrSay(claudeErr(e)); return; }
-  let fh=parseHour(res?.firstHour); if(!fh) fh=9;
+  const per=labelLooksPeriod(cv,g), lb0=parseLabel(res?.firstLabel??res?.firstHour), lb=per?{h:lb0?.period?lb0.h:9,period:true}:(lb0||{h:9,period:false}), fh=lb.h, cut=lb.period?10:0;
   const byN=new Map((Array.isArray(res?.blocks)?res.blocks:[]).map(r=>[+r?.n,r]));
   const found=blocks.map((b,i)=>{const r=byN.get(i+1)||{}; const room=String(r.room||''), name=cleanName(String(r.name||''))||'(과목명 확인 필요)';
-    return {name,day:DAYS[b.di],rs:fh*60+(b.y0-g.firstY)/g.rowH*60,re:fh*60+(b.y1-g.firstY)/g.rowH*60,b:fuzzyBuilding(room+' '+name),raw:room,box:b};});
+    return {name,day:DAYS[b.di],rs:fh*60+(b.y0-g.firstY)/g.rowH*60,re:fh*60+(b.y1-g.firstY)/g.rowH*60-cut,b:fuzzyBuilding(room+' '+name),raw:room,box:b};});
   drawOcrOverlay(cv,found.map(f=>({...f,s:snapStart(f.rs)})));
   finishFound(found,'Claude가');
 }
@@ -1632,7 +1671,7 @@ function claudeErr(e){
 // 격자를 못 찾은 경우: 캡처 전체를 Claude에게 보여 주고 표 전체를 읽게 함
 async function recognizeWholeWithClaude(sampler,file){
   ocrSay('표 선을 찾지 못해 Claude가 캡처 전체를 읽는 중… (보통 20초~1분)');
-  const prompt='이 이미지는 대학생 시간표 앱(에브리타임) 화면 캡처입니다. 표 위쪽은 요일(월~금), 왼쪽은 시각 눈금입니다(9, 10, 11, 12, 그다음 1, 2, 3 …은 오후 13시, 14시, 15시 …). '+
+  const prompt='이 이미지는 대학생 시간표 앱(에브리타임) 화면 캡처입니다. 표 위쪽은 요일(월~금), 왼쪽은 시각 눈금입니다(9, 10, 11, 12, 그다음 1, 2, 3 …은 오후 13시, 14시, 15시 …). 눈금이 "1교시, 2교시 …"이면 1교시=09:00, 2교시=10:00 …이고 한 교시 수업은 50분(예: 2~4교시 = 10:00~12:50)입니다. '+
     '색칠된 수업 칸을 빠짐없이 하나씩 읽어 주세요. 칸마다 과목명, 요일, 시작 시각과 끝 시각(칸의 위·아래 끝을 시각 눈금에 맞춰 5분 단위, 24시간제), 칸 안에 적힌 강의실(없으면 빈 문자열)을 적습니다. '+
     '같은 과목이 여러 요일에 있으면 요일마다 따로 적습니다. 교수 이름은 넣지 마세요. 다른 설명 없이 이 형식의 JSON 배열만 답하세요: '+
     '[{"name":"미적분학","day":"월","start":"09:00","end":"10:50","room":"창조관 301"}]';
@@ -1669,22 +1708,32 @@ async function recognizeWithTesseract(file){
   if(!blocks.length){ocrSay('색칠된 수업 칸을 찾지 못했어요. 에브리타임 시간표 화면을 그대로 캡처한 이미지인지 확인해 주세요.');return;}
   const worker=await makeWorker();
   // 첫 줄 시각 숫자만 크게 키워 읽기
-  const lab=document.createElement('canvas'), y0=Math.max(0,Math.round(g.firstY-6)), lh=Math.round(g.rowH*0.5), lw=Math.max(10,g.gx0);
+  const lab=document.createElement('canvas'), y0=Math.max(0,Math.round(g.firstY-6)), lh=Math.round(g.rowH*1.0), lw=Math.max(10,g.gx0); // 한 줄 전체(‘1교시’는 줄 가운데에 있음)
   lab.width=lw*5+40; lab.height=lh*5+40; const lx=lab.getContext('2d'); lx.fillStyle='#fff'; lx.fillRect(0,0,lab.width,lab.height); lx.drawImage(cv,0,y0,lw,lh,20,20,lw*5,lh*5);
-  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789'});
-  const fh=parseHour((await worker.recognize(lab)).data.text)||9;
+  await worker.setParameters({tessedit_pageseg_mode:'7'});
+  const lbText=(await worker.recognize(lab)).data.text; window.__lbText=lbText;
+  const per=labelLooksPeriod(cv,g), lb0=parseLabel(lbText), lb=per?{h:lb0?.period?lb0.h:9,period:true}:(lb0||{h:9,period:false}), fh=lb.h, cut=lb.period?10:0;
   await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''});
   const found=[];
+  const ROOMCH='청창정백미컨학본대강당원주B0123456789() ';
   for(let i=0;i<blocks.length;i++){ const b=blocks[i]; ocrSay(`수업 칸 ${i+1}/${blocks.length}의 글자를 읽는 중…`);
-    // 칸 전체와 위쪽(글자 있는 부분)을 각각 읽어 더 나은 결과 사용
-    const readLines=async c=>(await worker.recognize(c)).data.text.split('\n').map(x=>x.trim()).filter(x=>x.replace(/[^가-힣A-Za-z0-9]/g,'').length>=1);
-    const score=ls=>{const t=ls.join(' ');return (t.match(/[가-힣]/g)||[]).length+(fuzzyBuilding(t)?6:0)-(t.match(/[^가-힣A-Za-z0-9\s]/g)||[]).length;};
-    let lines=await readLines(blockCanvas(cv,b));
-    if(score(lines)<8||!fuzzyBuilding(lines.join(' '))){
-      const top={...b,y1:b.y0+Math.min(b.y1-b.y0,(b.x1-b.x0)*1.05)};
-      const alt=await readLines(blockCanvas(cv,top)); if(score(alt)>score(lines)) lines=alt;
-    }
-    found.push({name:blockLinesToName(lines),day:DAYS[b.di],rs:fh*60+(b.y0-g.firstY)/g.rowH*60,re:fh*60+(b.y1-g.firstY)/g.rowH*60,b:fuzzyBuilding(lines.join(' ')),raw:lines.join(' / '),box:b}); }
+    // 글자는 칸 위쪽에 있으므로 긴 칸은 위쪽만(가로의 0.8배 높이까지) 잘라 확대 → 줄마다 따로 읽기
+    const top={...b,y1:b.y0+Math.min(b.y1-b.y0,(b.x1-b.x0)*1.4)}, bc=blockCanvas(cv,top);
+    let ls=textLines(bc).slice(0,5); const lines=[]; let room=null;
+    if(!ls.length) ls=[[0,bc.height]];
+    await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});
+    for(const l of ls){ const t=(await worker.recognize(cropLine(bc,l))).data.text.trim(); if(t.replace(/[^가-힣A-Za-z0-9]/g,'').length) lines.push(t); }
+    // 강의실이 있을 법한 줄(숫자가 있거나 마지막 줄)은 건물 약자·숫자만 허용해 한 번 더 읽기
+    const ri=lines.findIndex(t=>/\d{2,}|대강/.test(t)); // 강의실 줄 = 숫자(호수)나 대강당이 있는 줄
+    room=pickRoom(lines.join(' '));
+    if(ri>=0&&ls[ri]){ await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:ROOMCH});
+      const t2=(await worker.recognize(cropLine(bc,ls[ri]))).data.text; const r2=pickRoom(t2); if(r2) room=r2; }
+    const nameLines=lines.filter((t,j)=>j!==ri||lines.length===1);
+    // 강의실 줄을 뺀 나머지 줄을 이어 과목명으로 (한글로 끝나고 한글로 시작하면 붙여 씀)
+    const nl=(nameLines.length?nameLines:lines).slice();
+    const name=ri>=0?(cleanName(nl.reduce((nm,l)=>nm+(/[가-힣)]$/.test(nm)&&/^[가-힣(]/.test(l)?'':' ')+l,''))||'(과목명 확인 필요)'):blockLinesToName(lines);
+    const bld=(room&&(room==='대강당'?matchBuilding('대강당'):matchBuilding(room)))||fuzzyBuilding(lines.join(' '));
+    found.push({name,day:DAYS[b.di],rs:fh*60+(b.y0-g.firstY)/g.rowH*60,re:fh*60+(b.y1-g.firstY)/g.rowH*60-cut,b:bld,raw:(room||'')+' / '+lines.join(' / '),amb:!!room&&/^[정청]/.test(room),box:b}); }
   await worker.terminate();
   drawOcrOverlay(cv,found.map(f=>({...f,s:snapStart(f.rs)})));
   finishFound(found,'');
@@ -1712,10 +1761,13 @@ function calcPersonal(){
 function runMin(baseMin,wf){return Math.max(1,Math.ceil(PRUN?baseMin*PRUN:baseMin*wf*0.5));}
 function fillSpeedOptions(){
   for(const id of ['speed','ttSpeed']){
-    const sel=$('#'+id); if(!sel) continue; const cur=sel.value, wasMe=!!sel.querySelector('option[data-me]')&&sel.selectedOptions[0]?.dataset.me;
+    // 내 걸음 기록이 있으면 '걷는 속도'에 자동 추가: 걷기 → "내 기록", 뛰기로 잰 기록 → "[뛰기] 내 기록"
+    const sel=$('#'+id); if(!sel) continue; const cur=sel.value, wasMe=sel.selectedOptions[0]?.dataset.me||'';
     sel.querySelectorAll('option[data-me]').forEach(o=>o.remove());
-    if(PWALK){const o=new Option(`내 기록 (지도 계산의 ${PWALK.toFixed(2)}배)`,PWALK.toFixed(3));o.dataset.me='1';sel.add(o);}
-    if(wasMe&&PWALK) sel.value=PWALK.toFixed(3); else if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+    if(PWALK){const o=new Option(`내 기록 (약 ${(4.5/PWALK).toFixed(1)}km/h)`,PWALK.toFixed(3));o.dataset.me='walk';sel.add(o);}
+    if(PRUN){const o=new Option(`[뛰기] 내 기록 (약 ${(4.5/PRUN).toFixed(1)}km/h)`,PRUN.toFixed(3));o.dataset.me='run';sel.add(o);}
+    const mine=wasMe&&sel.querySelector(`option[data-me="${wasMe}"]`);
+    if(mine) mine.selected=true; else if([...sel.options].some(o=>o.value===cur&&!o.dataset.me)) sel.value=cur;
   }
 }
 function calibPred(a,b){return mx('foot',a,b)/60;}
@@ -1765,13 +1817,14 @@ const inMatrix=k=>k in MI;
 function campusCards(a,b,cond,T,wf){
   if(!inMatrix(a)||!inMatrix(b)) return false;
   const ms=legModes(a,b,wf,T), map={walk:'foot',run:'run',bike:'bike',ytaxi:'ytaxi',taxi:'taxi'};
-  const res=ms.map(m=>{const leave=cond==='depart'?T:T-m.min;return {mode:map[m.k],campus:true,leave,arrive:leave+m.min,
+  const res=ms.map(m=>{if(m.offReason) return {mode:map[m.k],campus:true,off:true,reason:m.offReason}; const leave=cond==='depart'?T:T-m.min;return {mode:map[m.k],campus:true,leave,arrive:leave+m.min,
     segs:m.segs.map(([k,mm,l])=>({k,m:mm,l})),cost:m.cost,detail:m.note||'',badges:m.warn?[[m.warn,'warn']]:[],
     basis:m.k==='walk'||m.k==='run'?(PWALK||PRUN?['경로','내 기록']:['경로']):['경로','추정'],alts:[]};});
-  if(cond==='arrive'){const best=Math.max(...res.map(r=>r.leave));res.filter(r=>r.leave===best).forEach(r=>r.badges.unshift(['가장 늦게 나가도 됨','']));}
-  else{const best=Math.min(...res.map(r=>r.arrive));res.filter(r=>r.arrive===best).forEach(r=>r.badges.unshift(['가장 빨리 도착','']));}
+  const onR=res.filter(r=>!r.off);
+  if(cond==='arrive'){const best=Math.max(...onR.map(r=>r.leave));onR.filter(r=>r.leave===best).forEach(r=>r.badges.unshift(['가장 늦게 나가도 됨','']));}
+  else{const best=Math.min(...onR.map(r=>r.arrive));onR.filter(r=>r.arrive===best).forEach(r=>r.badges.unshift(['가장 빨리 도착','']));}
   res.filter(r=>r.cost===0&&r.mode==='foot').forEach(r=>r.badges.push(['무료','']));
-  res.sort((x,y)=>cond==='arrive'?y.leave-x.leave:x.arrive-y.arrive);
+  res.sort((x,y)=>(x.off-y.off)||(cond==='arrive'?y.leave-x.leave:x.arrive-y.arrive));
   const g=k=>ms.find(m=>m.k===k);
   $('#summary').innerHTML=`${esc(a)} → ${esc(b)} — 걸어서 <b>${g('walk').min}분</b> · 뛰어서 <b>${g('run').min}분</b> · 자전거 <b>${g('bike').min}분</b> · 택시 <b>${g('ytaxi').min}분</b>`+
     `<small>${cond==='arrive'?`${hm(T)}까지 도착하려면 걸어서 ${hm(T-g('walk').min)}, 뛰면 ${hm(T-g('run').min)}에 출발하세요.`:`${hm(T)}에 출발하면 걸어서 ${hm(T+g('walk').min)} 도착이에요.`} 건물 사이 실제 보행로 기준${PWALK?' · 내 걸음 기록 반영':''}이에요.</small>`;
@@ -1979,12 +2032,20 @@ initPickers();
 
 
 // ---------- 지도에서 건물 고르기: 처음 = 출발, 다음 = 도착 ----------
+// 지도에서 고르기: 첫 번째 누른 건물 = 출발, 두 번째 = 도착. 이미 고른 건물을 다시 누르면 선택 취소.
+// (예전에 다른 곳에서 골라 둔 출발지가 남아 있어도, 지도에서 새로 고르기 시작하면 출발부터 다시 채움)
+let mapStage=null, mapPicking=false;
+document.addEventListener('change',e=>{ if(!mapPicking&&(e.target.id==='from'||e.target.id==='to')) mapStage=null; },true);
 function pickFromMap(v){
   const f=$('#from'), t=$('#to'); glancePicked=true;
-  if(!f.value||f.value===v&&!t.value){ f.value=v; }
-  else if(f.value!==v){ t.value=v; }
-  f.dispatchEvent(new Event('change',{bubbles:true}));
+  if(mapStage==null) mapStage='from';   // 지도에서 처음 누른 건물은 항상 출발
+  if(v===t.value){ t.value=''; mapStage='to'; }                       // 도착 다시 누름 → 도착 취소
+  else if(v===f.value){ f.value=''; mapStage='from'; mapKeepTo=!!t.value; } // 출발 다시 누름 → 출발 취소(도착은 유지)
+  else if(mapStage==='from'||!f.value){ f.value=v; if(!mapKeepTo) t.value=''; mapStage=t.value?'from':'to'; mapKeepTo=false; }
+  else { t.value=v; mapStage='from'; }
+  mapPicking=true; f.dispatchEvent(new Event('change',{bubbles:true})); mapPicking=false;
 }
+let mapKeepTo=false;
 // ---------- 캠퍼스 지도 열기/닫기 (작은 버튼) ----------
 document.addEventListener('click',e=>{ const b=e.target.closest?.('#cmToggle'); if(!b) return;
   const body=$('#cmBody'), open=body.hidden; body.hidden=!open; b.setAttribute('aria-expanded',String(open)); b.textContent=open?'지도 닫기 ▴':'🗺 지도 열기';
@@ -2019,7 +2080,7 @@ const dayOfDate=d=>d.getDay()===0?'일요일':d.getDay()===6?'토요일':'평일
 const midnight=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 function initNow(){
   const n=new Date(); WST.date=midnight(n);
-  $('#day').value=dayOfDate(n); $('#cond').value='depart'; setTime(`${n.getHours()}:${n.getMinutes()}`,false);
+  $('#day').value=dayOfDate(n); $('#cond').value='depart'; setTime(`${n.getHours()}:${n.getMinutes()}`,false); if(typeof updateWhenBtn==='function') updateWhenBtn();
 }
 function dateLabel(d){
   const t=midnight(new Date()), diff=Math.round((d-t)/864e5);
@@ -2078,6 +2139,54 @@ function applyWhen(){
   });
 })();
 
+// 입력 화면에도 같은 "오늘 19:07 출발 ▾" 버튼 (출발·도착 바로 아래)
+(function initWhenForm(){
+  const row=document.querySelector('#tab-route .row2'); if(!row) return;
+  row.insertAdjacentHTML('afterbegin','<div class="when-form"><label>시각</label><button type="button" class="gl-when" id="whenFormBtn" data-when aria-haspopup="dialog"></button></div>');
+})();
+function updateWhenBtn(){ const b=$('#whenFormBtn'); if(b) b.textContent=whenLabel()+' ▾'; }
+
+// ---------- 시간대별 요금·운영 규칙 (11/30 사용자 확인) ----------
+// 연세택시: 06:00~01:00 운영(안전하게 06시부터로 가정), 23:00 이후 한 대당 1,000원 추가
+// 일반택시: 원주 심야할증 23~24시 20%, 0~2시 30%, 2~4시 20% (원주시청 택시요금 안내)
+// e바퀴로: 기본 15분 1,000원, 초과 1분당 100원 / 대여 05:00~다음날 01:00 / 동절기(12~2월) 운영 중단
+const mod1440=m=>((Math.round(m)%1440)+1440)%1440;
+const inRange=(m,a,b)=>a<b?(m>=a&&m<b):(m>=a||m<b);
+const taxiNightRate=m=>inRange(m,23*60,24*60)?0.2:inRange(m,0,120)?0.3:inRange(m,120,240)?0.2:0;
+const bikeFare=min=>1000+Math.max(0,Math.ceil(min)-15)*100;
+function tripMonth(){ const d=(typeof WST!=='undefined'&&WST.date)||new Date(); return d.getMonth()+1; }
+function rideStart(leave,segs,isArr){ let pre=0; for(const s of segs){ const k=isArr?s[0]:s.k, m=isArr?s[1]:s.m; if(k==='ride') break; pre+=m; } return mod1440(leave+pre); }
+function applyTimeRules(r){
+  if(!r||r.off) return r;
+  const st=rideStart(r.leave,r.segs||[],false), won=v=>v.toLocaleString('ko-KR')+'원';
+  if(r.mode==='ytaxi'){
+    if(!inRange(st,6*60,60)) return {mode:'ytaxi',off:true,reason:'연세택시 운영 시간(06:00~01:00)이 아니에요'};
+    if(inRange(st,23*60,60)){ const n=typeof yTaxiMode!=='undefined'&&yTaxiMode!=='solo'?+yTaxiMode[1]:1;
+      r.cost=n>1&&!r.campus?Math.ceil((P.yonseiTaxiShare[n]+1000)/n/100)*100:r.cost+1000;
+      r.badges=[...(r.badges||[]),['밤 11시 이후 +1,000원','warn']]; r.detail=(r.detail||'')+' · 23시 이후 할증 1,000원 포함'; }
+  }else if(r.mode==='taxi'){
+    const rate=taxiNightRate(st);
+    if(rate){ r.cost=Math.round(r.cost*(1+rate)/100)*100; r.badges=[...(r.badges||[]),[`심야할증 ${rate*100}%`,'warn']]; r.detail=(r.detail||'')+` · 심야할증 ${rate*100}% 포함`; }
+  }else if(r.mode==='bike'){
+    if(!inRange(st,5*60,60)) return {mode:'bike',off:true,reason:'e바퀴로 대여 시간(05:00~01:00)이 아니에요'};
+    const used=(r.segs||[]).filter(s=>s.k==='ride'||s.k==='wait').reduce((a,s)=>a+s.m,0);
+    r.cost=bikeFare(used); r.detail=(r.detail||'')+` · 기본 15분 1,000원, 초과 1분당 100원`;
+    if([12,1,2].includes(tripMonth())) r.badges=[...(r.badges||[]),['동절기(12~2월) 운영 중단 — 운영 여부 확인','warn']];
+  }
+  return r;
+}
+{ const _c=continuous; continuous=function(mode,ctx){ return applyTimeRules(_c(mode,ctx)); }; }
+{ const _l=legModes; legModes=function(a,b,wf,t){
+    const out=_l(a,b,wf,t), arr=$('#cond')?.value==='arrive';
+    return out.filter(m=>{ m.offReason=null; const start=mod1440(arr?t-m.min:t);
+      const st=mod1440(start+(m.segs||[]).filter(s=>s[0]!=='ride').slice(0,1).reduce((a,s)=>a+s[1],0));
+      if(m.k==='ytaxi'){ if(!inRange(st,6*60,60)){ m.offReason='연세택시 운영 시간(06:00~01:00)이 아니에요'; return true; } if(inRange(st,23*60,60)){ m.cost+=1000; m.note=(m.note?m.note+' · ':'')+'23시 이후 +1,000원'; } }
+      if(m.k==='taxi'){ const rate=taxiNightRate(st); if(rate){ m.cost=Math.round(m.cost*(1+rate)/100)*100; m.note=(m.note?m.note+' · ':'')+`심야할증 ${rate*100}%`; } }
+      if(m.k==='bike'){ if(!inRange(st,5*60,60)){ m.offReason='e바퀴로 대여 시간(05:00~01:00)이 아니에요'; return true; } const used=(m.segs||[]).filter(s=>s[0]==='ride'||s[0]==='wait').reduce((a,s)=>a+s[1],0); m.cost=bikeFare(used);
+        if([12,1,2].includes(tripMonth())) m.warn=(m.warn?m.warn+' · ':'')+'동절기 운영 중단 확인'; }
+      return true; });
+  }; }
+
 // ---------- 출발하기: 실시간 '남은 시간' 안내 (GPS, 안 되면 타이머) ----------
 // 남은 시간 = 지금 위치에서 목적지까지 직선거리 × (계획 소요시간 ÷ 출발지-목적지 직선거리)
 //  → 계획 단계에서 쓴 경로 우회·대기·속도를 그대로 비율로 적용, 위치가 바뀔 때마다 다시 계산
@@ -2097,7 +2206,7 @@ function startNav(r){
   const from=$('#from').value,to=$('#to').value; if(!from||!to||!r||r.off) return;
   const o=coordinates(from),d=coordinates(to),dur=Math.max(1,r.arrive-r.leave),d0=Math.max(30,distM(o,d));
   NAV.plan={mode:r.mode,o,d,dur,d0,rate:dur/d0,toName:placeName(to),start:Date.now(),target:navTarget()};
-  NAV.on=true; NAV.last=null; NAV.track=[];
+  NAV.on=true; NAV.last=null; NAV.track=[]; NAV.logged=null;
   $('#navPanel').hidden=false; document.body.classList.add('nav-on');
   try{navigator.wakeLock?.request('screen').then(w=>NAV.wake=w).catch(()=>{});}catch(e){}
   if(!('geolocation' in navigator)||!window.isSecureContext){ navTimerMode('이 화면에선 위치 정보를 쓸 수 없어 예상 시간 타이머로 안내해요.'); return; }
@@ -2159,6 +2268,8 @@ function navPaint(s){
     <div class="nv-bar"><i style="width:${Math.round((s.prog||0)*100)}%;background:${M.c}"></i></div>
     <div class="nv-sub">${s.dist!=null?`<span>남은 거리 ${fmtDist(s.dist)}</span>`:''}${s.eta!=null&&!s.arrived?`<span>도착 예정 ${hm(s.eta)}</span>`:''}${live}${s.acc?`<span>GPS ±${Math.round(s.acc)}m</span>`:''}</div>
     ${late}${s.status?`<div class="nv-status">${esc(s.status)}</div>`:''}
+    ${s.arrived&&window.__last?(NAV.logged==null?`<div class="nv-ask">이번 이동을 <b>이동 수요</b>로 기록할까요? <span class="hint" style="margin:0">셔틀 증편·합승 매칭의 근거가 돼요</span><div class="nv-ask-b"><button type="button" class="btn" data-nav-log>기록하기</button><button type="button" class="btn ghost" data-nav-nolog>괜찮아요</button></div></div>`
+      :`<div class="nv-status">${NAV.logged?'✅ 이동 수요에 기록했어요 (📊 내 기록 탭에서 볼 수 있어요)':'기록하지 않았어요'}</div>`):''}
     <div class="nv-act"><button type="button" class="btn ghost" data-nav-recalc>지금 위치·시각으로 다시 계산</button><button type="button" class="btn" data-nav-stop>안내 끝내기</button></div>`;
 }
 (function initNav(){
@@ -2167,6 +2278,8 @@ function navPaint(s){
     const go=e.target.closest('[data-nav]');
     if(go){ e.stopPropagation(); const r=(window.__glRows||[]).find(x=>x.mode===go.dataset.nav); startNav(r); return; }
     if(e.target.closest('[data-nav-stop]')){ stopNav(); return; }
+    if(e.target.closest('[data-nav-log]')){ $('#logBtn')?.click(); NAV.logged=true; NAV.last?navPaint(navCalc(NAV.last)):navPaint({arrived:true,prog:1}); return; }
+    if(e.target.closest('[data-nav-nolog]')){ NAV.logged=false; NAV.last?navPaint(navCalc(NAV.last)):navPaint({arrived:true,prog:1}); return; }
     if(e.target.closest('[data-nav-recalc]')){
       // 늦었을 때: 출발지를 '내 위치'(가능하면)로, 시각을 지금으로 바꿔 모든 수단 다시 비교
       const hadGps=!!NAV.last; stopNav();
@@ -2176,6 +2289,23 @@ function navPaint(s){
       if(hadGps) $('#locateBtn')?.click();   // 기존 '내 위치로 출발' 흐름으로 출발지를 현재 위치로
     }
   });
+})();
+
+// ---------- 📊 내 기록 탭: 이동 수요 기록(접어 둠) + 내 걸음 기록을 경로 화면에서 분리 ----------
+(function initRecTab(){
+  const tabs=document.querySelector('.tabs'), tt=$('#tab-tt'); if(!tabs||!tt) return;
+  tabs.insertAdjacentHTML('beforeend','<button class="tab" role="tab" data-tab="rec" type="button">📊 내 기록</button>');
+  const rec=document.createElement('section'); rec.id='tab-rec'; rec.hidden=true;
+  rec.innerHTML='<p class="hint rec-intro">걷거나 뛴 시간을 남기면 모든 도보 시간이 내 속도로 바뀌고, 도착할 때 남긴 이동 수요가 시간대별로 쌓여요. 기록은 이 브라우저에만 저장돼요.</p>';
+  tt.after(rec);
+  const calib=$('#calib'); if(calib) rec.append(calib);
+  const demand=$('#logBtn')?.closest('.panel');
+  if(demand){
+    const det=document.createElement('details'); det.className='panel rec-demand';
+    const h=demand.querySelector('h2'); det.innerHTML=`<summary><b>📈 ${h?h.innerHTML:'이동 수요 모으기'}</b> <span class="hint" style="margin:0">펼쳐 보기</span></summary>`;
+    h?.remove(); demand.classList.remove('panel'); det.append(demand); rec.append(det);
+    $('#logBtn').textContent='지금 경로 화면의 이동을 기록하기';
+  }
 })();
 
 initNow();
