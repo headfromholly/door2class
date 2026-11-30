@@ -308,6 +308,9 @@ body.nav-on{padding-bottom:260px}
 .spd-tile{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}.spd-tile small{display:block;color:var(--muted);font-size:12.5px}
 .spd-tile b{display:block;font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.15;font-variant-numeric:tabular-nums}.spd-tile b span{font-size:14px;font-weight:700;margin-left:3px;color:var(--muted)}.spd-tile em{font-style:normal;font-size:12px;color:var(--muted)}
 .trace-card{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 12px}.trace-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}.trace-head span{font-size:12.5px;color:var(--muted)}
+.nv-paused{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-weight:700;font-size:13.5px}
+.nv-link{border:0;background:transparent;color:var(--accent);text-decoration:underline;font:inherit;font-size:12.5px;cursor:pointer;padding:0 0 0 6px}
+#cList button.cdel{border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12px;color:var(--warn);background:var(--bg)}#cList button.cdel.arm{background:var(--warn);color:#fff;border-color:var(--warn)}
 .gl-reset{margin-left:auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}.gl-reset:hover{border-color:var(--accent)}
 .gl-item{border-radius:10px}.gl-item .gl-row{width:100%}.gl-item.open{background:var(--accent-soft)}
 .gl-chev{display:inline-block;margin-left:4px;transition:transform .15s}.gl-item.open .gl-chev{transform:rotate(180deg)}
@@ -1792,9 +1795,11 @@ function renderCalib(){
   const kmh=PWALK?md('walk'):null, rkmh=PRUN?md('run'):null;
   $('#cList').innerHTML=(PWALK||PRUN?`<div class="spd-tiles">${PWALK?`<div class="spd-tile"><small>🚶 내 걷기 평균</small><b>${kmh}<span>km/h</span></b><em>보통(4.5km/h)보다 ${PWALK<1?'빠름':'느림'} · 지도 계산의 ${PWALK.toFixed(2)}배</em></div>`:''}${PRUN?`<div class="spd-tile"><small>🏃 내 뛰기 평균</small><b>${rkmh}<span>km/h</span></b><em>지도 걷기 시간의 ${PRUN.toFixed(2)}배</em></div>`:''}</div>`:'')+lastTraceHtml()+
     (calib.length?'<table><tr><th>날짜</th><th>구간</th><th>방법</th><th class="n">실제</th><th class="n">속도</th><th class="n">지도 계산</th><th></th></tr>'+
-    calib.map((r,i)=>`<tr><td>${new Date(r.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</td><td>${esc(r.from)} → ${esc(r.to)}</td><td>${r.mode==='walk'?'🚶 걷기':'🏃 뛰기'}</td><td class="n">${r.actual.toFixed(1)}분</td><td class="n"><b>${(r.kmh||4.5*r.pred/r.actual).toFixed(1)}</b>km/h${r.gps?' <small title="GPS로 잰 기록">📍</small>':''}</td><td class="n">${r.pred.toFixed(1)}분</td><td><button type="button" data-cdel="${i}" aria-label="기록 삭제">✕</button></td></tr>`).join('')+'</table>'
+    calib.map((r,i)=>`<tr><td>${new Date(r.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</td><td>${esc(r.from)} → ${esc(r.to)}</td><td>${r.mode==='walk'?'🚶 걷기':'🏃 뛰기'}</td><td class="n">${r.actual.toFixed(1)}분</td><td class="n"><b>${(r.kmh||4.5*r.pred/r.actual).toFixed(1)}</b>km/h${r.gps?' <small title="GPS로 잰 기록">📍</small>':''}</td><td class="n">${r.pred.toFixed(1)}분</td><td><button type="button" class="cdel" data-cdel="${i}" aria-label="이 기록 삭제">🗑 삭제</button></td></tr>`).join('')+'</table>'
     :'<p class="hint">아직 기록이 없어요. 예: 청연학사 → 정의관을 실제로 걸어 보고 걸린 시간을 남겨 보세요.</p>');
-  $('#cList').querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{calib.splice(+b.dataset.cdel,1);lsSet(CALKEY,calib);renderCalib();render();renderTT();});
+  $('#cList').querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{
+    if(!b.classList.contains('arm')){ b.classList.add('arm'); b.textContent='정말 삭제?'; setTimeout(()=>{ if(b.isConnected){ b.classList.remove('arm'); b.textContent='🗑 삭제'; } },3000); return; }
+    calib.splice(+b.dataset.cdel,1);lsSet(CALKEY,calib);renderCalib();render();renderTT();});
 }
 let cMode='walk';
 function saveCalib(actual){
@@ -2247,7 +2252,7 @@ function startNav(r){
   const from=$('#from').value,to=$('#to').value; if(!from||!to||!r||r.off) return;
   const o=coordinates(from),d=coordinates(to),dur=Math.max(1,r.arrive-r.leave),d0=Math.max(30,distM(o,d));
   NAV.plan={mode:r.mode,o,d,dur,d0,rate:dur/d0,toName:placeName(to),start:Date.now(),target:navTarget(),fromV:from,toV:to};
-  NAV.on=true; NAV.last=null; NAV.track=[]; NAV.path=[]; NAV.pathT=[]; NAV.walkAsked=null; NAV.logged=null; NAV.userMoved=false; navMapReset();
+  NAV.on=true; NAV.last=null; NAV.track=[]; NAV.path=[]; NAV.pathT=[]; NAV.walkAsked=null; NAV.paused=false; NAV.pausedMs=0; NAV.pauseAt=0; NAV.savedAt=null; NAV.undone=false; NAV.logged=null; NAV.userMoved=false; navMapReset();
   $('#navPanel').hidden=false; document.body.classList.add('nav-on');
   try{navigator.wakeLock?.request('screen').then(w=>NAV.wake=w).catch(()=>{});}catch(e){}
   if(!('geolocation' in navigator)||!window.isSecureContext){ navTimerMode('이 화면에선 위치 정보를 쓸 수 없어 예상 시간 타이머로 안내해요.'); return; }
@@ -2270,7 +2275,8 @@ function stopNav(){
   $('#navPanel').hidden=true; document.body.classList.remove('nav-on');
 }
 function navOnPos(p){
-  const c=[p.coords.latitude,p.coords.longitude],t=Date.now();
+  const c=[p.coords.latitude,p.coords.longitude],t=activeNow();
+  if(NAV.paused){ NAV.last={c,acc:p.coords.accuracy,t,speed:p.coords.speed}; navPaint(navCalc(NAV.last)); return; }
   NAV.track.push({c,t}); if(NAV.track.length>12) NAV.track.shift();
   const lp=NAV.path.at(-1); if(!lp||distM(lp,c)>=4){ NAV.path.push(c); NAV.pathT.push(t); }
   NAV.last={c,acc:p.coords.accuracy,t,speed:p.coords.speed};
@@ -2288,7 +2294,7 @@ function navCalc(L){
 }
 function navTimerMode(msg){
   const P=NAV.plan; P.timer=true;
-  const tick=()=>{ const el=(Date.now()-P.start)/60000, rem=Math.max(0,P.dur-el);
+  const tick=()=>{ const el=(activeNow()-P.start)/60000, rem=Math.max(0,P.dur-el);
     navPaint({rem,eta:nowMin()+rem,prog:Math.min(1,el/P.dur),status:'⏱ '+msg,arrived:rem<=0}); };
   clearInterval(NAV.timer); NAV.timer=setInterval(tick,1000); tick();
 }
@@ -2313,7 +2319,8 @@ function navPaint(s){
     ${s.arrived&&window.__last?(NAV.logged==null?`<div class="nv-ask">이번 이동을 <b>이동 수요</b>로 기록할까요? <span class="hint" style="margin:0">셔틀 증편·합승 매칭의 근거가 돼요</span><div class="nv-ask-b"><button type="button" class="btn" data-nav-log>기록하기</button><button type="button" class="btn ghost" data-nav-nolog>괜찮아요</button></div></div>`
       :`<div class="nv-status">${NAV.logged?'✅ 이동 수요에 기록했어요 (📊 내 기록 탭에서 볼 수 있어요)':'기록하지 않았어요'}</div>`):''}
     ${s.arrived?walkAskHtml():''}${NMAP.h>40&&NAV.path.length>1?spdLegend(NAV.plan.mode):''}
-    <div class="nv-act"><button type="button" class="btn ghost" data-nav-recalc>지금 위치·시각으로 다시 계산</button><button type="button" class="btn" data-nav-stop>안내 끝내기</button></div>`;
+    ${NAV.paused?`<div class="nv-paused">⏸ 일시정지 중 · 쉬는 시간은 기록에서 빠져요</div>`:''}
+    <div class="nv-act">${s.arrived?'':`<button type="button" class="btn ghost" data-nav-pause>${NAV.paused?'▶ 다시 출발':'⏸ 일시정지'}</button>`}<button type="button" class="btn ghost" data-nav-recalc>지금 위치·시각으로 다시 계산</button><button type="button" class="btn" data-nav-stop>안내 끝내기</button></div>`;
   NAV.lastS=s; navMapUpdate(s);
 }
 (function initNav(){
@@ -2324,6 +2331,8 @@ function navPaint(s){
     if(go){ e.stopPropagation(); const r=(window.__glRows||[]).find(x=>x.mode===go.dataset.nav); startNav(r); return; }
     if(e.target.closest('[data-nav-stop]')){ stopNav(); return; }
     if(e.target.closest('[data-walk-save]')){ saveWalkFromNav(); NAV.walkAsked=true; navPaint(NAV.lastS||{arrived:true,prog:1}); return; }
+    if(e.target.closest('[data-nav-pause]')){ toggleNavPause(); return; }
+    if(e.target.closest('[data-walk-undo]')){ undoWalkSave(); return; }
     if(e.target.closest('[data-walk-no]')){ NAV.walkAsked=false; navPaint(NAV.lastS||{arrived:true,prog:1}); return; }
     if(e.target.closest('[data-nav-log]')){ $('#logBtn')?.click(); NAV.logged=true; NAV.last?navPaint(navCalc(NAV.last)):navPaint({arrived:true,prog:1}); return; }
     if(e.target.closest('[data-nav-nolog]')){ NAV.logged=false; NAV.last?navPaint(navCalc(NAV.last)):navPaint({arrived:true,prog:1}); return; }
@@ -2448,12 +2457,12 @@ function walkTripInfo(){
   const P=NAV.plan; if(!P||P.timer||!['foot','run'].includes(P.mode)||NAV.path.length<2) return null;
   const a=P.fromV?.startsWith('b:')?P.fromV.slice(2):null, b=P.toV?.startsWith('b:')?P.toV.slice(2):null;
   if(!a||!b||!(a in MI)||!(b in MI)) return null;
-  const min=(Date.now()-P.start)/60000; let dist=distM(P.o,NAV.path[0]); for(let i=1;i<NAV.path.length;i++) dist+=distM(NAV.path[i-1],NAV.path[i]);
+  const min=(activeNow()-P.start)/60000; let dist=distM(P.o,NAV.path[0]); for(let i=1;i<NAV.path.length;i++) dist+=distM(NAV.path[i-1],NAV.path[i]);
   return {a,b,min,dist,kmh:dist/1000/(min/60),mode:P.mode==='run'?'run':'walk'};
 }
 function walkAskHtml(){
   const w=walkTripInfo(); if(!w) return '';
-  if(NAV.walkAsked!=null) return `<div class="nv-status">${NAV.walkAsked?'✅ 내 걸음 기록에 남겼어요 (📊 내 기록 탭)':''}</div>`;
+  if(NAV.walkAsked!=null) return NAV.walkAsked?`<div class="nv-status">✅ 내 걸음 기록에 남겼어요 (📊 내 기록 탭) <button type="button" class="nv-link" data-walk-undo>↩ 방금 기록 취소</button></div>`:(NAV.undone?'<div class="nv-status">기록을 지웠어요</div>':'');
   return `<div class="nv-ask">이번 ${w.mode==='run'?'뛰기':'걸음'}을 <b>내 걸음 기록</b>에 남길까요? <span class="hint" style="margin:0">${w.min.toFixed(1)}분 · 평균 <b>${w.kmh.toFixed(1)}km/h</b></span><div class="nv-ask-b"><button type="button" class="btn" data-walk-save>남기기</button><button type="button" class="btn ghost" data-walk-no>괜찮아요</button></div></div>`;
 }
 function saveWalkFromNav(){
@@ -2461,8 +2470,21 @@ function saveWalkFromNav(){
   // 지나온 길을 최대 60점으로 줄이고 구간 속도를 같이 저장 → 내 기록 탭에서 색 지도로 다시 보기
   const segs=speedSegs([NAV.plan.o,...NAV.path]).filter(s=>s.kmh!=null), step=Math.max(1,Math.ceil(segs.length/60));
   const trace=segs.filter((_,i)=>i%step===0).map(s=>[...s.pts[0].map(v=>+v.toFixed(6)),...s.pts.at(-1).map(v=>+v.toFixed(6)),+s.kmh.toFixed(1)]);
-  calib.unshift({from:w.a,to:w.b,mode:w.mode,actual:w.min,pred:calibPred(w.a,w.b),at:Date.now(),gps:true,kmh:+w.kmh.toFixed(1),trace});
+  NAV.savedAt=Date.now(); calib.unshift({from:w.a,to:w.b,mode:w.mode,actual:w.min,pred:calibPred(w.a,w.b),at:NAV.savedAt,gps:true,kmh:+w.kmh.toFixed(1),trace});
   lsSet(CALKEY,calib); renderCalib(); render();
+}
+
+// ---------- 일시정지: 쉬는 동안의 시간·위치는 걸음 기록과 속도 계산에서 뺌 ----------
+function activeNow(){ return Date.now()-(NAV.pausedMs||0)-(NAV.paused?Date.now()-NAV.pauseAt:0); }
+function toggleNavPause(){
+  if(!NAV.on) return;
+  if(NAV.paused){ NAV.pausedMs+=Date.now()-NAV.pauseAt; NAV.paused=false; }
+  else{ NAV.paused=true; NAV.pauseAt=Date.now(); }
+  navPaint(NAV.last&&!NAV.plan.timer?navCalc(NAV.last):(NAV.lastS||{}));
+}
+function undoWalkSave(){
+  const i=calib.findIndex(r=>r.at===NAV.savedAt); if(i>=0){ calib.splice(i,1); lsSet(CALKEY,calib); renderCalib(); render(); }
+  NAV.walkAsked=false; NAV.undone=true; navPaint(NAV.lastS||{arrived:true,prog:1});
 }
 
 initNow();
