@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>문앞에서 강의실까지 — 컨셉페이퍼 · 추진 성과물 · 멘토링 요청</title>
+<style>
+@page{size:A4; margin:16mm 17mm 18mm;
+  @bottom-center{content:"문앞에서 강의실까지 · " counter(page); font:8pt 'Malgun Gothic',sans-serif; color:#8A9496;}}
+@page:first{margin:0; @bottom-center{content:none}}
+:root{--ink:#1D3B3F; --ink2:#46585B; --mut:#7C8A8B; --paper:#F6F4EF; --soft:#E8EFED; --line:#D5DCDA;
+  --acc:#C9701E; --acc-soft:#FBEBD9; --walk:#6E8F3E; --wait:#C9A23A; --bus:#3B6CB8; --ok:#2F7D4F; --warn:#B4472D;}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+body{margin:0; font-family:'Malgun Gothic','Noto Sans KR',sans-serif; color:var(--ink); font-size:9.6pt; line-height:1.62; word-break:keep-all; background:#fff}
+b,strong{font-weight:700; color:var(--ink)}
+p{margin:0 0 7pt; color:var(--ink2)}
+.page{break-after:page}
+.page:last-child{break-after:auto}
+.avoid{break-inside:avoid}
+
+/* 표지 */
+.cover{display:flex; flex-direction:column; background:var(--ink); color:#F3F1EA; margin:0; padding:26mm 22mm 20mm; height:296mm; overflow:hidden}
+.cover .kicker{font-size:9pt; letter-spacing:.12em; color:#E9A25E; font-weight:700}
+.cover h1{font-size:40pt; line-height:1.15; margin:16mm 0 6mm; font-weight:800; color:#fff}
+.cover .sub{font-size:13.5pt; line-height:1.55; color:#CFE0DC; max-width:150mm}
+.cover .meta{margin-top:8mm; font-size:10pt; color:#AFC6C2}
+.cover .meta b{color:#fff}
+.cover .sum{margin-top:auto; background:#24474B; border-radius:5mm; padding:7mm 8mm}
+.cover .sum h4{margin:0 0 3mm; font-size:10pt; color:#E9A25E; letter-spacing:.06em}
+.cover .sum p{color:#E6EFED; font-size:10.5pt; line-height:1.65; margin:0}
+.cover .nums{display:grid; grid-template-columns:repeat(4,1fr); gap:4mm; margin-top:6mm}
+.cover .nums div{border-top:1.2mm solid #E9A25E; padding-top:3mm}
+.cover .nums b{display:block; font-size:22pt; color:#fff; line-height:1.1}
+.cover .nums span{font-size:8.6pt; color:#AFC6C2; line-height:1.4; display:block; margin-top:1.5mm}
+.cover .link{margin-top:6mm; font-size:9pt; color:#AFC6C2}
+.cover .link b{color:#E9A25E}
+
+/* 목차 */
+.toc{display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:4mm}
+.toc .part{background:var(--paper); border-radius:4mm; padding:6mm 7mm}
+.toc h4{margin:0 0 3mm; font-size:10pt; color:var(--acc)}
+.toc ol{margin:0; padding-left:5mm; font-size:10pt; line-height:2}
+.toc li::marker{color:var(--mut)}
+
+/* 머리 */
+.part-label{font-size:8.5pt; font-weight:700; letter-spacing:.1em; color:var(--mut); border-bottom:.5mm solid var(--ink); padding-bottom:1.5mm; margin-bottom:7mm}
+.sec{margin-bottom:9mm}
+.no{font-size:9pt; font-weight:700; color:var(--acc); letter-spacing:.06em; margin-bottom:1mm}
+h2{font-size:17pt; line-height:1.3; margin:0 0 4mm; font-weight:800}
+h3{font-size:11.5pt; margin:6mm 0 2.5mm; font-weight:700}
+.lead{font-size:11pt; line-height:1.7; color:var(--ink)}
+
+/* 카드 */
+.cards{display:grid; gap:4mm}
+.c3{grid-template-columns:repeat(3,1fr)} .c2{grid-template-columns:1fr 1fr} .c4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--paper); border-radius:3.5mm; padding:4.5mm 5mm; break-inside:avoid}
+.card .tag{font-size:8pt; font-weight:700; color:var(--acc); letter-spacing:.05em; margin-bottom:1.5mm}
+.card h4{font-size:10.6pt; line-height:1.4; margin:0 0 2mm}
+.card p{font-size:9pt; margin:0}
+.card .arrow{margin-top:3mm; padding-top:3mm; border-top:.3mm dashed #C6CECC; font-size:9pt; color:var(--ink); font-weight:600}
+.card.dark{background:var(--ink)} .card.dark h4,.card.dark .big{color:#fff} .card.dark p{color:#C9D9D6}
+.big{font-size:22pt; font-weight:800; line-height:1.1; color:var(--ink); margin-bottom:1.5mm}
+.big small{font-size:11pt; color:var(--acc)}
+
+.callout{background:var(--acc-soft); border-left:1.4mm solid var(--acc); border-radius:0 3mm 3mm 0; padding:4mm 5mm; margin:4mm 0; break-inside:avoid}
+.callout p{color:#4A3A28; margin:0 0 1.5mm} .callout p:last-child{margin:0}
+.note{background:var(--soft); border-radius:3mm; padding:4mm 5mm; margin:4mm 0; break-inside:avoid}
+.note p{margin:0 0 1.5mm} .note p:last-child{margin:0}
+
+/* 표 */
+table{width:100%; border-collapse:collapse; font-size:8.8pt; line-height:1.5; margin:2mm 0 4mm; break-inside:avoid}
+th{background:var(--ink); color:#fff; text-align:left; font-weight:700; padding:2mm 2.6mm}
+td{padding:2mm 2.6mm; border-bottom:.25mm solid var(--line); vertical-align:top; color:var(--ink2)}
+td:first-child{color:var(--ink); font-weight:600}
+tr:nth-child(even) td{background:#FAF9F6}
+.pill{display:inline-block; font-size:7.8pt; font-weight:700; padding:.4mm 2.4mm; border-radius:9mm; white-space:nowrap}
+.p-ok{background:#DDEDD5; color:#2F5D1F} .p-part{background:#F7E2C6; color:#7A4A12} .p-next{background:#E3E7EA; color:#4A5A62}
+
+/* 구간 막대 */
+.seg{display:flex; height:10mm; border-radius:2.5mm; overflow:hidden; margin:3mm 0 1.5mm}
+.seg div{display:flex; align-items:center; justify-content:center; color:#fff; font-size:8.6pt; font-weight:700}
+.s-walk{background:repeating-linear-gradient(135deg,#7E9F4E 0 2mm,#6E8F3E 2mm 4mm)} .s-wait{background:var(--wait); color:#2a2200!important} .s-ride{background:var(--bus)}
+.seglab{display:flex; font-size:8pt; color:var(--mut)}
+
+/* 흐름 */
+.flow{display:grid; grid-template-columns:repeat(4,1fr); gap:3mm; margin:3mm 0}
+.flow .card{position:relative}
+.flow .step{font-size:8pt; font-weight:800; color:#fff; background:var(--ink); border-radius:9mm; padding:.5mm 2.6mm; display:inline-block; margin-bottom:2mm}
+
+/* 그림 */
+figure{margin:3mm 0 5mm; break-inside:avoid}
+figure img{width:100%; border:.3mm solid var(--line); border-radius:2.5mm; display:block}
+figcaption{font-size:8.2pt; color:var(--mut); margin-top:1.8mm; line-height:1.45}
+.fig-row{display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start}
+.feat{display:grid; grid-template-columns:118mm 1fr; gap:6mm; align-items:start; margin:3mm 0 6mm; break-inside:avoid}
+.feat li{font-size:9pt}
+.feat ul{margin:0; padding-left:4.5mm} .feat li{margin-bottom:1.6mm; color:var(--ink2)} .feat li b{color:var(--ink)}
+.feat h3{margin-top:0}
+
+ul.clean{margin:0 0 3mm; padding-left:4.5mm} ul.clean li{margin-bottom:1.5mm; color:var(--ink2)}
+.src{font-size:8pt; color:var(--mut); line-height:1.55} .src p{margin:0 0 1.2mm; color:var(--mut)}
+.blank{color:#B0B8B9}
+</style></head>
+
+<style>
+@media screen{
+  body{background:#E4E8E7; padding:8mm 0 18mm}
+  .page{width:210mm; max-width:100%; min-height:297mm; margin:0 auto 8mm; background:#fff; padding:16mm 17mm 18mm; box-shadow:0 2px 14px rgba(20,40,42,.14); border-radius:2mm}
+  .page.first{padding:0; overflow:hidden}
+  .cover{height:auto; min-height:297mm}
+  .topbar{position:sticky; top:0; z-index:5; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:8px; margin:-8mm 0 8mm; background:rgba(29,59,63,.96)}
+  .topbar a{color:#F3F1EA; text-decoration:none; font-size:13px; font-weight:700; padding:7px 14px; border-radius:99px; border:1px solid rgba(255,255,255,.25)}
+  .topbar a.on{background:#E9A25E; color:#1D3B3F; border-color:#E9A25E}
+}
+@media screen and (max-width:760px){
+  body{padding:0 0 10mm; font-size:15px}
+  .topbar{margin:0 0 3mm}
+  .page{width:auto; min-height:0; margin:0 0 3mm; padding:22px 18px 26px; border-radius:0; box-shadow:none}
+  .cover{min-height:0; padding:36px 22px 28px}
+  .cover h1{font-size:40px; margin:24px 0 14px}
+  .cover .nums{grid-template-columns:1fr 1fr}
+  .c2,.c3,.c4,.flow,.toc,.fig-row{grid-template-columns:1fr !important}
+  .feat{grid-template-columns:1fr !important}
+  table{font-size:12.5px; display:block; overflow-x:auto}
+  h2{font-size:22px}
+}
+@media print{.topbar{display:none}}
+</style><body><nav class="topbar"><a href="#p1">1부 컨셉페이퍼</a><a href="#p2">2부 추진 성과물</a><a href="#p3">3부 멘토링 요청</a><a href="2025245107_김우형_문앞에서강의실까지.pdf" download>⬇ PDF</a><a href="../">▶ 앱 열기</a></nav>
+
+<!-- ============ 표지 ============ -->
+<div class="page first">
+<div class="cover">
+  <div class="kicker">스마트모빌리티서비스의이해 · 컨셉페이퍼 · 추진 성과물 · 멘토링 요청</div>
+  <h1>문앞에서<br>강의실까지</h1>
+  <div class="sub">미래캠퍼스 학생의 출발지·수업 건물·시간표에 맞춰<br>“몇 시에 나가야 수업에 안 늦는지” 알려 주는 이동수단 비교 서비스</div>
+  <div class="meta"><b>2025245107 김우형</b> &nbsp;·&nbsp; 프로젝트 유형: 수요응답형 &nbsp;·&nbsp; 2026. 12. 1.</div>
+  <div class="sum">
+    <h4>한 줄 요약</h4>
+    <p>출발지와 수업 건물을 고르면 셔틀·시내버스·연세택시·일반 택시·전기자전거·걷기·뛰기를 <b style="color:#fff">문 앞에서 건물 입구까지</b> 같은 기준으로 비교하고, 시간표를 넣으면 <b style="color:#fff">하루 동선 전체</b>를 안내한다. 출발한 뒤에는 GPS로 남은 시간을 다시 계산해 준다.</p>
+    <div class="nums">
+      <div><b>7가지</b><span>비교하는 이동수단<br>(이전 2가지)</span></div>
+      <div><b>307편</b><span>공식 시간표<br>버스 284 · 셔틀 23</span></div>
+      <div><b>18곳</b><span>캠퍼스 건물<br>강의동 12 · 기숙사 6</span></div>
+      <div><b>2,400곳</b><span>원주 장소 검색<br>(앱에 내장)</span></div>
+    </div>
+  </div>
+  <div class="link">휴대폰에서 바로 써 보기 (GPS 안내 가능) &nbsp; <b>headfromholly.github.io/door2class</b></div>
+</div>
+</div>
+
+<!-- ============ 목차 + 이번 진행 핵심 ============ -->
+<div class="page">
+<div class="part-label">차례</div>
+<div class="toc" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="part"><h4>1부 · 컨셉페이퍼</h4>
+    <ol><li>무엇을 — 강의실까지 가는 방법을 한 화면에</li><li>왜 — 직접 겪은 문제</li><li>어떻게 — 데이터와 방법</li><li>프로젝트 유형 — 수요응답형</li></ol></div>
+  <div class="part"><h4>2부 · 추진 성과물 (Output)</h4>
+    <ol><li>산출물 한눈에</li><li>무엇이 바뀌었나 · 피드백 반영</li><li>데이터와 계산 방법</li><li>구현 — 앱 기능</li><li>테스트 — 생활 장면</li><li>발견</li><li>수요 검증 설계</li><li>한계와 다음 단계</li></ol></div>
+  <div class="part"><h4>3부 · 추가 질문과 멘토링 요청</h4>
+    <ol><li>여쭙고 싶은 점</li><li>멘토링 요청 내용</li><li>자료 출처</li></ol></div>
+</div>
+
+<h3 style="margin-top:10mm">이번 진행의 핵심 4가지</h3>
+<div class="cards c2">
+  <div class="card"><div class="tag">① 피드백 반영</div><h4>비교 수단 2개 → 7개</h4><p>교수님 피드백(택시·자전거 추가)을 반영해 셔틀·버스에 연세택시(혼자·합승), 일반 택시, 전기자전거, 걷기, 뛰기를 더했다.</p></div>
+  <div class="card"><div class="tag">② 끝점을 강의실로</div><h4>정류장이 아니라 건물 입구까지</h4><p>내린 정류장에서 건물까지 걷는 시간까지 더해 실제 도착 시각을 계산한다. 캠퍼스 경사는 카카오맵과 대조해 보정했다.</p></div>
+  <div class="card"><div class="tag">③ 매일 쓰는 서비스로</div><h4>시간표로 하루 동선 안내</h4><p>에브리타임 캡처를 넣으면 첫 수업 출발 시각과, 쉬는 시간 안에 다음 강의실까지 갈 수 있는지를 수단별로 알려 준다.</p></div>
+  <div class="card"><div class="tag">④ 실시간 안내</div><h4>출발한 뒤에도 다시 계산</h4><p>▶ 출발하기를 누르면 GPS로 남은 시간·거리를 보여 주고, 늦어지면 “약 2분 늦어요 · 뛰면 3분”처럼 알려 준다.</p></div>
+</div>
+
+
+</div>
+
+<!-- ============ 1부 컨셉페이퍼 ============ -->
+<div class="page">
+<div class="part-label" id="p1">1부 · 컨셉페이퍼</div>
+
+<div class="sec">
+<div class="no">01 · 무엇을</div>
+<h2>수업 시간에 맞춰 강의실까지 가는 방법을 한 화면에</h2>
+<p class="lead">학생이 출발지(원주 시내·기숙사·캠퍼스 건물)와 도착지(수업 건물·시내)를 고르면, 이동수단을 <b>같은 기준</b>으로 비교해 <b>나가야 하는 시각 · 도착 시각 · 소요시간 · 비용</b>을 보여 준다.</p>
+<p style="margin-top:4mm"><b>예: 원주고속버스터미널 → 창조관, 시내버스를 탈 때</b></p>
+<div class="seg">
+  <div class="s-walk" style="width:10%">걷기</div><div class="s-wait" style="width:14%">기다림</div><div class="s-ride" style="width:61%">버스 탑승</div><div class="s-walk" style="width:15%">걷기 5분</div>
+</div>
+<div class="seglab"><span style="width:24%">문 앞 → 정류장</span><span style="width:61%; text-align:center">원주 시내 → 연세대 정류장</span><span style="width:15%; text-align:right; color:var(--ink); font-weight:700">정류장 → 건물</span></div>
+<p style="margin-top:4mm">마지막 걷기 구간까지 더해야 진짜 “도착 시각”이 나온다. 시간표를 넣으면 <b>첫 수업 출발 시각, 쉬는 시간 이동, 귀가</b>까지 같은 방식으로 안내한다.</p>
+</div>
+
+<div class="sec">
+<div class="no">02 · 왜 — 직접 겪은 문제</div>
+<h2>“제시간에 도착할 수 있을지 모른다”</h2>
+<p>미래캠퍼스에서 생활하며 반복해서 겪은 경험에서 출발했다. 장소와 수단은 달라도 <b>“언제 나가야 목적지에 제때 도착하는지 알기 어렵다”</b>는 하나의 문제로 묶인다.</p>
+<div class="cards c2" style="margin-top:3mm">
+  <div class="card"><div class="tag">경험 1 · 택시</div><h4>병원 예약에 맞추려고 비싼 택시를 탔다</h4><p>버스가 언제 올지 확신할 수 없어 비싼 수단을 골랐다.</p><div class="arrow">→ 수단별 “늦어도 몇 시에 나가야 하는지”와 요금 비교</div></div>
+  <div class="card"><div class="tag">경험 2 · 버스</div><h4>돌아올 때 버스를 한참 기다렸다</h4><p>지도 앱 정보가 정확하지 않아 전광판에 의존했다.</p><div class="arrow">→ 시간표 기반 다음 편·다른 편, 기다리는 시간 표시</div></div>
+  <div class="card"><div class="tag">경험 3 · 자전거</div><h4>아침 10시 전 기숙사 앞 e바퀴로가 없다</h4><p>자전거가 밤사이 강의동(학생회관·미래관) 쪽으로 몰린다.</p><div class="arrow">→ 건물별 가까운 대여소·도보시간, 오전 부족 경고</div></div>
+  <div class="card"><div class="tag">경험 4 · 연세택시</div><h4>혼자 타면 약 9,000원</h4><p>3명이 합승하면 1인 3,000원이지만, 같이 탈 사람을 찾기 어렵다.</p><div class="arrow">→ 혼자·2명·3명 합승 1인 요금과 일반 택시 요금 비교</div></div>
+</div>
+<p style="margin-top:3mm; font-size:8.8pt; color:var(--mut)">다만 이것은 나의 경험이므로, 다른 학생도 같은 불편을 겪는지 설문·관찰로 확인한다(2부 06).</p>
+</div>
+</div>
+
+<div class="page">
+<div class="sec">
+<div class="no">03 · 어떻게</div>
+<h2>공식 시간표 + 공개 지도 데이터 + 학생 수요 조사</h2>
+<div class="flow">
+  <div class="card"><span class="step">1</span><h4>공급 데이터</h4><p>원주시 시내버스(30·34·34-1번)·학교 셔틀 공식 시간표 정리</p><div class="arrow">운행 307편</div></div>
+  <div class="card"><span class="step">2</span><h4>공간 데이터</h4><p>OpenStreetMap 건물·정류장 좌표, OSRM 도보·자전거·차량 경로</p><div class="arrow">건물별 도보시간, 건물 간 이동시간</div></div>
+  <div class="card"><span class="step">3</span><h4>서비스 구현</h4><p>AI(Claude Code)로 데이터를 연결한 웹앱 제작, 휴대폰 링크 공개</p><div class="arrow">「문앞에서 강의실까지」 v4</div></div>
+  <div class="card"><span class="step">4</span><h4>수요 확인</h4><p>구글 설문 11문항, 기숙사 앞 대여소 관찰, 실제 이동 실측</p><div class="arrow">수요 근거, 추정값 검증</div></div>
+</div>
+</div>
+
+<div class="sec">
+<div class="no">04 · 프로젝트 유형</div>
+<h2>수요응답형</h2>
+<p>과제 안내 PPT는 “공유자전거의 First-Last mile 이용수요 대응”을 수요응답형 예시로 든다. 이 프로젝트도 <b>학생 개개인의 출도착지·수업시간이라는 이동 수요에 맞춰</b> 기존 교통수단을 비교·선택하도록 돕는다.</p>
+<div class="callout">
+  <p><b>확장 방향</b></p>
+  <p>도착할 때마다 기록하는 이동 수요가 쌓이면, 셔틀이 없는 시간대에 <b>연세택시 합승 매칭</b>이나 <b>셔틀 증편·시간 조정</b>을 제안하는, 좁은 의미의 수요응답형 교통(DRT)으로 넓힐 수 있다.</p>
+</div>
+</div>
+
+<div class="note">
+  <p><b>왜 자주 쓰일 것으로 기대하는가 (가설)</b></p>
+  <p>이전 버전은 병원·영화관처럼 가끔 하는 외출에 쓰는 서비스였다. 지금은 “10시 창조관 수업이면 몇 시에 나가야 하나”처럼 <b>매일 하는 등교·수업 이동</b>에 쓰고, 시간표를 한 번 넣어 두면 매일 아침 출발 시각과 쉬는 시간 이동을 알려 주므로 매일 열어 볼 이유가 생긴다.</p>
+</div>
+</div>
+
+<!-- ============ 2부 추진 성과물 ============ -->
+<div class="page">
+<div class="part-label" id="p2">2부 · 추진 성과물 (Output)</div>
+<div class="sec">
+<div class="no">00 · 산출물 한눈에</div>
+<h2>지금까지 만든 것</h2>
+<div class="cards c2">
+  <div class="card dark"><div class="tag">① 웹앱 「문앞에서 강의실까지」 v4</div><h4>headfromholly.github.io/door2class</h4><p>휴대폰·PC에서 설치 없이 열림. 경로 비교 · 내 시간표로 추천 · 내 기록 세 탭, GPS 실시간 안내</p></div>
+  <div class="card"><div class="tag">② 데이터</div><h4>시간표 307편 · 건물 18곳 · 장소 2,400곳</h4><p>캠퍼스_건물별_도보시간.csv, 이동수단_경로계산값.csv — 공식 시간표와 OpenStreetMap에서 정리</p></div>
+  <div class="card"><div class="tag">③ 계산 방법과 재현 스크립트</div><h4>build_v3.py</h4><p>시간표·경로 데이터를 모아 앱을 다시 만드는 스크립트. 추정 계수(×1.3·×1.5·×1.2)를 문서로 공개</p></div>
+  <div class="card"><div class="tag">④ 수요 검증 도구</div><h4>구글 설문 11문항 · 관찰 · 실측</h4><p>“정말 필요한가”를 확인하는 설문과 대여소 관찰, 이동 실측 계획 (2부 06)</p></div>
+</div>
+</div>
+<div class="sec">
+<div class="no">진행 과정</div>
+<h2>1차 → 2차 멘토링 사이에 한 일</h2>
+<div class="flow">
+  <div class="card"><span class="step">11/14</span><h4>1차 멘토링</h4><p>셔틀·버스 비교(v2). “택시·자전거도 추가” 피드백</p></div>
+  <div class="card"><span class="step">~11/25</span><h4>데이터 연동</h4><p>건물·정류장 좌표, 경로 계산, 수단 7가지로 확대(v4)</p></div>
+  <div class="card"><span class="step">11/25</span><h4>2차 멘토링</h4><p>“핵심을 첫 화면에, 입력 줄이기, 늦으면 다시 계산”</p></div>
+  <div class="card"><span class="step">~12/1</span><h4>반영 · 검증</h4><p>지금 출발 기본값, GPS 안내, 시간표 인식, 카카오맵 대조</p></div>
+</div>
+</div>
+<h3 style="margin-top:2mm">이전과 비교</h3>
+<table>
+<tr><th style="width:20%">구분</th><th style="width:30%">이전 (11/14, v2)</th><th>이번 (12/1, v4)</th></tr>
+<tr><td>비교 수단</td><td>학교 셔틀 · 시내버스</td><td>셔틀 · 시내버스 · <b>연세택시 · 일반 택시 · 전기자전거 · 걷기 · 뛰기</b></td></tr>
+<tr><td>도착 기준</td><td>정류장(거점)</td><td><b>캠퍼스 건물 입구</b> (정류장 → 건물 도보 포함)</td></tr>
+<tr><td>입력</td><td>장소 목록 · 요일 · 시각</td><td>출발·도착만 고르면 <b>지금 출발</b>로 바로 비교, 시간표 캡처 인식</td></tr>
+<tr><td>수요응답형 요소</td><td>유형 분류만 제시</td><td>연세택시 합승 요금 · 도착 후 이동 수요 기록 · 설문</td></tr>
+</table>
+</div>
+
+<div class="page">
+<div class="sec">
+<div class="no">01 · 무엇이 바뀌었나</div>
+<h2>정류장까지가 아니라 강의실까지</h2>
+<p>1차 멘토링에서 <b>“택시나 자전거 같은 수단을 추가해도 좋겠다”</b>는 피드백을 받았다. 이를 반영하면서, 학생이 실제로 원하는 것은 “버스가 몇 시에 오는가”보다 <b>“몇 시에 나가야 수업에 안 늦는가”</b>라는 점에 주목해 비교의 끝점을 정류장에서 <b>건물 입구</b>로 옮겼다.</p>
+
+<h3>2차 멘토링(11/25) 피드백 반영</h3>
+<table>
+<tr><th style="width:30%">교수님 피드백</th><th>반영한 내용</th><th style="width:13%">상태</th></tr>
+<tr><td>핵심을 첫 화면에, 스크롤 최소화</td><td>「한눈에 비교」를 맨 위에 두고, 줄을 누르면 그 자리에서 자세한 내용이 펼쳐짐</td><td><span class="pill p-ok">반영</span></td></tr>
+<tr><td>자주 쓰는 출발지를 위에, 색으로 구분</td><td>★ 즐겨찾기·많이 찾는 곳을 맨 위에, 학교 건물·기숙사·정류장·시내를 색으로 구분</td><td><span class="pill p-ok">반영</span></td></tr>
+<tr><td>돌아올 때도 한 번에</td><td>즐겨찾기가 출발·도착 양쪽에 보이고 ⇄ 바꾸기로 귀가 경로도 바로</td><td><span class="pill p-ok">반영</span></td></tr>
+<tr><td>늦었을 때 다시 계산</td><td>▶ 출발하기: GPS로 남은 시간·거리·도착 예정 시각, 늦어지면 경고와 다시 계산</td><td><span class="pill p-ok">반영</span></td></tr>
+<tr><td>핵심만 먼저 (입력 줄이기)</td><td>요일·시각 입력칸을 없애고 <b>지금 출발</b>을 기본값으로, “오늘 08:40 출발 ▾” 버튼으로만 바꿈</td><td><span class="pill p-ok">반영</span></td></tr>
+<tr><td>데이터에 입각한 정보 (걸음 기록 평균)</td><td>내 걸음 기록으로 개인 속도 반영. 여러 학생 평균 공유는 설계 중</td><td><span class="pill p-part">일부</span></td></tr>
+<tr><td>시간표 기반 에이전트</td><td>시간표 캡처 인식 → 출발 시각·쉬는 시간 안내. 출발 알림은 다음 단계</td><td><span class="pill p-part">일부</span></td></tr>
+<tr><td>정시성, 버스 + 자전거 환승 조합</td><td>공유 이동수단 실시간 대수 연동은 협력이 필요해 다음 단계로</td><td><span class="pill p-next">다음</span></td></tr>
+</table>
+</div>
+</div>
+
+<div class="page">
+<div class="sec">
+<div class="no">02 · 데이터와 계산 방법</div>
+<h2>공개 데이터로 “문 앞 → 건물 입구”를 계산하다</h2>
+<table>
+<tr><th style="width:30%">데이터</th><th style="width:34%">출처 · 기준일</th><th>앱에서의 활용</th></tr>
+<tr><td>시내버스 30·34·34-1번 284편</td><td>원주시 교통정보센터 (11.04)</td><td>버스 운행편 조회</td></tr>
+<tr><td>학교 셔틀 시내 경유편 23편</td><td>연세대 2026-2학기 통학버스 공지 (11.04)</td><td>셔틀 운행편 조회 (무료)</td></tr>
+<tr><td>건물 18곳 · 정류장 7곳 · 대여소 3곳</td><td>OpenStreetMap (11.25), 본인 확인</td><td>캠퍼스 지도, 도보 시작·도착점</td></tr>
+<tr><td>도보·자전거·차량 경로</td><td>OSRM 경로 계산 (OSM 도로망)</td><td>도보시간, 택시·자전거 소요</td></tr>
+<tr><td>원주 장소 약 2,400곳</td><td>OpenStreetMap에서 추출해 앱에 내장</td><td>장소 직접 검색 (인터넷이 막혀도 동작)</td></tr>
+<tr><td>요금</td><td>택시 기본 3,800원(2022.4) · 버스 1,600원 · 연세택시(본인 이용) · e바퀴로 누리집</td><td>수단별 비용 · 합승 1인 요금</td></tr>
+</table>
+
+<h3>시간대마다 달라지는 운영·요금</h3>
+<div class="cards c4">
+  <div class="card"><div class="tag">연세택시</div><h4>06:00 ~ 01:00</h4><p>23시 이후 +1,000원 · 혼자 9,000원, 3명 합승 1인 3,000원</p></div>
+  <div class="card"><div class="tag">일반 택시</div><h4>심야할증</h4><p>23–24시 20% · 0–2시 30% · 2–4시 20%</p></div>
+  <div class="card"><div class="tag">e바퀴로</div><h4>15분 1,000원</h4><p>초과 1분당 100원 · 대여 05:00~01:00 · 동절기 중단</p></div>
+  <div class="card"><div class="tag">버스 · 셔틀</div><h4>막차 끊김 표시</h4><p>다음 차까지 2시간 넘게 남으면 “운행 없음 · 다음 차 06:28”</p></div>
+</div>
+
+<h3>정류장 → 건물 도보시간 (보통 걸음, 경사 보정)</h3>
+<table>
+<tr><th>건물</th><th>셔틀 승강장(미래관)</th><th>버스 연세대 정류장</th><th>연세대 정문 정류장</th><th>가까운 자전거 대여소</th></tr>
+<tr><td>학생회관</td><td>6분</td><td>1분</td><td>12분</td><td>학생회관 1분</td></tr>
+<tr><td>창조관</td><td>6분</td><td><b>5분</b></td><td>16분</td><td>학생회관 4분</td></tr>
+<tr><td>정의관</td><td>10분</td><td>5분</td><td>13분</td><td>학생회관 4분</td></tr>
+<tr><td>백운관</td><td>9분</td><td>8분</td><td>19분</td><td>미래관 9분</td></tr>
+<tr><td>청연학사</td><td>16분</td><td>12분</td><td>8분</td><td>연세플라자 7분</td></tr>
+<tr><td>매지2학사</td><td>14분</td><td>10분</td><td>5분</td><td>연세플라자 5분</td></tr>
+</table>
+<p style="font-size:8.8pt">같은 “학교 도착”이라도 어느 정류장에서 내리느냐에 따라 건물까지 최대 <b>11분</b>(백운관: 버스 8분 vs 정문 19분) 차이가 난다. 강의동 12곳·기숙사 6곳 전체 표는 앱에서 볼 수 있다.</p>
+</div>
+</div>
+
+<div class="page">
+<div class="sec">
+<div class="no">02-1 · 검증</div>
+<h2>“4분 안엔 못 간다” → 카카오맵과 대조해 고침</h2>
+<div class="cards c3">
+  <div class="card"><div class="tag">처음 계산</div><div class="big">4<small>분</small></div><p>연세대 정류장 → 창조관을 평지 걸음(4.5km/h)으로만 계산했다. 실제로 걸어 본 감각과 맞지 않았다.</p></div>
+  <div class="card"><div class="tag">카카오맵 도보 길찾기</div><div class="big">5<small>분</small></div><p>258m. 추천·최단·편한 길 세 경로 모두 5분으로 나왔다.</p></div>
+  <div class="card dark"><div class="tag">앱에 반영</div><div class="big">×1.2</div><p>캠퍼스 안 도보시간 전체에 경사·계단·건물 출입 보정을 적용했다.</p></div>
+</div>
+
+<h3>정직하게 밝혀 둘 추정 방식</h3>
+<ul class="clean">
+<li><b>셔틀 중간 정류장 시각</b>(공지에 없을 때): 차량 경로시간 × 1.3 — 공지의 “터미널 08:12 → 매지리 08:32 = 20분”으로 보정</li>
+<li><b>시내버스 정류장 시각</b>: 기점 출발시각 + 차량 경로시간 × 1.5 + 3분 — 실제 경유 정류장은 확인 필요</li>
+<li><b>택시</b>: 호출 대기 5분(교내 4분) + 막힘 없는 주행시간 × 1.2 · <b>전기자전거</b>: 자전거 경로시간 × 0.85 · <b>뛰기</b>: 걷기 × 0.5 (약 9km/h)</li>
+<li><b>도보</b>: 평지 4.5km/h, 캠퍼스 안은 × 1.2. 앱에서 추정값에는 * 와 “추정” 표시</li>
+</ul>
+</div>
+
+<div class="sec">
+<div class="no">03 · 구현</div>
+<h2>「문앞에서 강의실까지」 v4</h2>
+<p>하나의 웹앱으로 만들어 PC와 휴대폰에서 모두 쓸 수 있다. 휴대폰은 <b>headfromholly.github.io/door2class</b>(지도·GPS 가능)로 연다. 화면은 <b>경로 비교 · 내 시간표로 추천 · 내 기록</b> 세 탭이다.</p>
+</div>
+</div>
+
+<div class="page">
+<div class="feat">
+  <figure style="margin:0"><img src="img/v4_07_GPS안내_2x.png" alt="한눈에 비교 화면"><figcaption>그림 1. 「한눈에 비교」 — 청연학사 → 정의관. 줄을 누르면 구간과 ▶ 출발하기가 펼쳐진다.</figcaption></figure>
+  <div><div class="no">기능 ①</div><h3>한눈에 비교</h3>
+  <ul>
+    <li>출발·도착만 고르면 <b>지금 출발</b> 기준으로 바로 결과가 뜬다.</li>
+    <li>7가지 수단을 <b>짧은 순</b>으로, 소요시간 막대·출발 시각·요금을 한 줄씩.</li>
+    <li>막대는 <b>걷기(줄무늬)·기다림·탑승</b>으로 나뉘어, 버스도 내린 뒤 걷는 시간이 포함된 것이 보인다.</li>
+    <li>연세택시 혼자·2명·3명 합승 1인 요금, 일반 택시 나눠 내기.</li>
+    <li>캠퍼스 지도: 첫 클릭 = 출발, 두 번째 = 도착, 다시 누르면 취소.</li>
+  </ul></div>
+</div>
+<div class="feat">
+  <figure style="margin:0"><img src="img/v4_06_시각설정_2x.png" alt="시각 설정 창"><figcaption>그림 2. 시각 설정 — “오늘 08:40 출발 ▾”를 누르면 날짜·시각·출발/도착 기준을 바꾼다.</figcaption></figure>
+  <div><div class="no">기능 ②</div><h3>시각 설정 · ▶ 출발하기</h3>
+  <ul>
+    <li>결과 위 작은 버튼으로만 날짜·시각을 바꾼다. 도착 기준이면 “5·10·15분 일찍” 여유도 고른다.</li>
+    <li><b>▶ 출발하기</b>: GPS로 남은 시간(크게)·거리·도착 예정 시각을 약 3초마다 다시 계산한다.</li>
+    <li>목표보다 늦어지면 <b>“약 2분 늦어요 · 뛰면 3분”</b>.</li>
+    <li>안내 창을 끌어 올리면 지도가 커지며 현위치·지나온 길·남은 길이 보이고, 지나온 길은 <b>빠를수록 초록, 느릴수록 빨강</b>으로 칠해진다.</li>
+    <li>쉬는 동안 <b>⏸ 일시정지</b>. 도착하면 걸음 기록과 이동 수요로 남길지 묻는다.</li>
+  </ul></div>
+</div>
+<div class="note">
+  <p><b>남은 시간 계산 방식</b> &nbsp; 지금 위치에서 목적지까지의 직선거리 × (계획 소요시간 ÷ 출발지-목적지 직선거리). 계획할 때 쓴 우회·대기·걷는 속도를 비율로 그대로 적용한다. 위치를 쓸 수 없는 화면에서는 예상 시간 타이머로 자동 전환한다.</p>
+</div>
+</div>
+
+<div class="page">
+<div class="no">기능 ③</div>
+<h2>내 시간표로 추천 — 하루 동선까지</h2>
+<p>에브리타임 시간표를 넣으면 <b>기숙사·자취방 → 첫 수업 건물 → 쉬는 시간 이동 → 귀가</b>까지 수단별로 안내한다. 1교시가 아니어도 그날 첫 수업을 기준으로 출발 시각을 거꾸로 계산한다.</p>
+<figure><img src="img/v4_05_시간표추천.png" alt="월요일 추천 화면" style="max-height:120mm; object-fit:contain; background:#fff"><figcaption>그림 3. 월요일 추천(샘플 시간표, 세연학사 출발) — 첫 수업 출발 시각과 쉬는 시간 10분 안에 다음 강의실까지 갈 수 있는지</figcaption></figure>
+<div class="cards c3">
+  <div class="card"><div class="tag">캡처 자동 인식</div><p>표의 격자선을 재서 요일·시간을 구하고 칸마다 글자를 읽는다. <b>PC 교시 표, 모바일, 다크 모드</b> 모두 인식.</p></div>
+  <div class="card"><div class="tag">강의실 표기 이해</div><p>청574 → 청송관, 창B101 → 창조관, 대강당(원주) → 정의관. 고친 이름은 기억해 다음부터 자동으로.</p></div>
+  <div class="card"><div class="tag">📊 내 기록</div><p>걸음 기록으로 <b>내 걷기·뛰기 속도</b>(km/h)를 구해 모든 시간에 적용. 이동 수요 기록도 이 탭에.</p></div>
+</div>
+</div>
+
+<div class="page">
+<div class="sec">
+<div class="no">04 · 테스트</div>
+<h2>생활 장면으로 확인</h2>
+<table>
+<tr><th style="width:27%">장면</th><th style="width:44%">앱 결과</th><th>해석</th></tr>
+<tr><td>터미널 → 창조관<br>평일 10시 수업, 5분 여유</td><td>셔틀 <b>08:29</b> 출발(무료) · 버스 09:16(1,600원) · 연세택시 09:29(혼자 9,000원)</td><td>셔틀은 <b>1시간 일찍</b> 나가야 함</td></tr>
+<tr><td>원주역 → 정의관<br>평일 9시 수업</td><td>셔틀 08:18 · 버스 08:20 · 택시 08:35</td><td>아침엔 셔틀·버스 차이가 작음</td></tr>
+<tr><td>세연학사 → 롯데시네마<br>평일 18:00 출발</td><td><b>셔틀 없음</b> · 택시 18:23 도착 · 자전거 18:38 · 버스 19:06</td><td>저녁 외출은 택시 의존</td></tr>
+<tr><td>AK플라자 → 매지3학사<br>평일 21:30 출발</td><td><b>셔틀 없음</b> · 택시 21:55 · 자전거 22:12 · 버스 22:55</td><td>야간 귀교 공백이 가장 큼</td></tr>
+<tr><td>쉬는 시간 10분<br>창조관 → 백운관</td><td>뛰어서 3분 · 걸어서 6분 ✅ · 택시 9분 ✅ · 자전거 17분 ⚠️ 7분 늦음</td><td>짧은 쉬는 시간엔 걷기가 가장 확실</td></tr>
+<tr><td>청연학사 → 정의관<br>내 걸음 기록 반영</td><td>지도 계산 걸어서 11분 → 실제 8분을 기록하니 9분으로 바뀜</td><td>개인 속도가 모든 계산에 반영됨</td></tr>
+<tr><td>장소 직접 입력<br>세연학사 → 세브란스병원</td><td>“세브란스” 검색 → 바로 도착지로 → 연세택시 13:28 · 버스 12:46 출발</td><td>인터넷이 막혀도 내장 검색으로 동작</td></tr>
+<tr><td>실제 에브리타임 캡처</td><td>PC “1교시” 표·다크 모드 캡처 모두 과목·요일·시간 인식. 헷갈리는 정·청은 “확인” 표시</td><td>정량 정확도 측정은 다음 단계</td></tr>
+</table>
+</div>
+
+<div class="sec">
+<div class="no">05 · 발견</div>
+<h2>데이터를 연결하자 보이는 것</h2>
+<div class="callout"><p><b>평일 18시 이후 시내 → 학교 방향에는 셔틀이 없다.</b> 이 시간대엔 버스 대기가 길어 택시만 빠르다 → 택시 합승·보완 운행이 필요한 시간대 후보.</p></div>
+<div class="cards c3">
+  <div class="card"><h4>무료 셔틀 vs 시간</h4><p>터미널 → 창조관 10시 수업이면 셔틀은 연세택시보다 1시간 일찍 나가야 하지만 9,000원을 아낀다. 선택 기준이 학생마다 달라 비교 정보가 필요하다.</p></div>
+  <div class="card"><h4>쉬는 시간엔 걷기</h4><p>창조관 → 백운관은 걸어서 6분, 자전거는 대여소까지 걷고 빌리고 반납하느라 17분. 교내 자전거는 대여소 위치가 좌우한다.</p></div>
+  <div class="card"><h4>어느 정류장에서 내리나</h4><p>기숙사권은 정문 정류장이, 강의동권은 연세대 정류장이 가깝다. 건물까지 최대 11분 차이. 아침 자전거 쏠림도 “기숙사 → 강의동” 수요 신호.</p></div>
+</div>
+</div>
+</div>
+
+<div class="page">
+<div class="sec">
+<div class="no">06 · 수요 검증 설계</div>
+<h2>“정말 필요한가”를 확인하는 세 가지 방법</h2>
+<div class="cards c3">
+  <div class="card"><div class="tag">구글 설문 · 11문항</div><p>외출 빈도·목적지, 갈 때/올 때 수단, 불편 요인, 귀교 시간대, 외출 포기 경험, e바퀴로 부족 경험, <b>앱 사용 의향(1~5)</b>, <b>택시 합승 적정 1인 요금</b></p><div class="arrow">11/26~27 배포 · 10명 이상</div></div>
+  <div class="card"><div class="tag">기숙사 앞 대여소 관찰</div><p>평일 08·09·10시 연세플라자 앞 e바퀴로 대여 가능 대수 기록</p><div class="arrow">2~3일</div></div>
+  <div class="card"><div class="tag">실제 이동 실측</div><p>정류장 도착·승차·하차·건물 도착 시각을 기록해 앱 추정과 비교. 정류장 → 창조관은 카카오맵으로 1차 대조 완료</p><div class="arrow">1회 이상</div></div>
+</div>
+<h3>설문 결과 요약</h3>
+<table>
+<tr><th style="width:50%">항목</th><th>결과</th></tr>
+<tr><td>응답 수</td><td class="blank">　명 (편의표본)</td></tr>
+<tr><td>지난 7일 시내 외출 1회 이상 비율</td><td class="blank">　%</td></tr>
+<tr><td>가장 큰 불편 1위</td><td class="blank">　</td></tr>
+<tr><td>18시 이후 귀교 비율</td><td class="blank">　%</td></tr>
+<tr><td>e바퀴로 자전거 부족 경험</td><td class="blank">　%</td></tr>
+<tr><td>앱 사용 의향 평균 (1~5)</td><td class="blank">　점</td></tr>
+<tr><td>택시 합승 의향 / 적정 1인 요금</td><td class="blank">　% / 　원</td></tr>
+</table>
+</div>
+</div>
+
+<div class="page">
+<div class="sec">
+<div class="no">07 · 한계와 다음 단계</div>
+<h2>지금 할 수 있는 것과 아직 아닌 것</h2>
+<table>
+<tr><th style="width:50%">할 수 있는 것</th><th>아직 아닌 것</th></tr>
+<tr><td style="font-weight:400">공식 시간표 기반 운행편 조회와 수단 비교</td><td>실시간 버스 위치·도착 예측 (국토교통부 TAGO API 연결 예정)</td></tr>
+<tr><td style="font-weight:400">GPS 남은 시간·늦음 경고·지도 안내 창</td><td>꺾는 곳 안내, 화면이 꺼진 상태의 추적 (웹의 한계)</td></tr>
+<tr><td style="font-weight:400">정류장 → 건물 도보시간 (경사 보정 ×1.2)</td><td>구간별 오르막·계단·날씨 반영, 여러 구간 실측</td></tr>
+<tr><td style="font-weight:400">택시·자전거 소요와 시간대별 요금</td><td>연세택시 구간별 정확한 요금 (현재 본인 이용 경험 기준)</td></tr>
+<tr><td style="font-weight:400">이동 수요 기록 (이 휴대폰에만 저장)</td><td>여러 학생의 수요를 모으는 서버, 실제 합승 매칭</td></tr>
+<tr><td style="font-weight:400">에브리타임 캡처 인식 + 확인 후 추가</td><td>여러 학생 캡처로 정확도 측정, 에브리타임 직접 연동</td></tr>
+</table>
+
+<h3>다음 단계</h3>
+<div class="cards c2">
+  <div class="card"><div class="tag">1 · 수요 확인</div><p>설문·관찰·실측으로 <b>수요가 몰리는 시간대와 구간</b>을 특정하고, 추정 계수(×1.3, ×1.5)를 실측값으로 보정</p></div>
+  <div class="card"><div class="tag">2 · 수요응답형으로</div><p>수요가 확인되면 저녁 시간대 <b>연세택시 합승 매칭</b>이나 <b>셔틀 시간 조정</b>을 제안</p></div>
+  <div class="card"><div class="tag">3 · 오르막 보정</div><p>여러 학생의 걸음 기록을 받아 <b>학생 평균 보행 속도·오르막 구간 보정값</b> 마련</p></div>
+  <div class="card"><div class="tag">4 · 실시간 연동</div><p>TAGO 버스 도착 정보, 네이버·카카오 지도 API 연결 검토</p></div>
+</div>
+
+</div>
+</div>
+
+<!-- ============ 3부 추가 질문과 멘토링 요청 ============ -->
+<div class="page">
+<div class="part-label" id="p3">3부 · 추가 질문과 멘토링 요청</div>
+<div class="sec">
+<div class="no">01 · 여쭙고 싶은 점</div>
+<h2>방향을 정하기 위한 세 가지 질문</h2>
+<div class="cards" style="grid-template-columns:1fr">
+  <div class="card"><div class="tag">질문 1 · 프로젝트 유형</div><h4>이동수단 비교에 택시 합승·수요 기록을 더한 구성이 수업의 수요응답형 취지에 맞을까요?</h4><p>지금은 기존 수단을 비교·선택하도록 돕는 정보 제공이 중심이고, 도착할 때 이동 수요를 기록해 두는 수준입니다. 합승 매칭이나 셔틀 조정 제안까지 가야 수요응답형으로 볼 수 있는지 궁금합니다.</p></div>
+  <div class="card"><div class="tag">질문 2 · 범위</div><h4>시간표 기반 추천(매일 쓰는 서비스)까지 넓힌 방향이 프로젝트 범위로 적절할까요?</h4><p>외출용 서비스에서 등교·수업 이동용으로 넓히면서 기능이 많아졌습니다. 범위를 좁혀 한 가지를 깊게 다루는 편이 나은지 의견을 듣고 싶습니다.</p></div>
+  <div class="card"><div class="tag">질문 3 · 다음 단계 우선순위</div><h4>실시간 정보 연동과 수요 조사 확대 중 무엇에 먼저 집중하는 것이 좋을까요?</h4><p>실시간 버스 도착 정보(TAGO API)를 붙이면 정확도가 오르고, 설문·실측을 늘리면 “정말 필요한가”의 근거가 단단해집니다. 남은 기간에 둘 다 하기는 어렵습니다.</p></div>
+</div>
+</div>
+<div class="sec">
+<div class="no">02 · 멘토링 요청 내용</div>
+<h2>도움을 받고 싶은 부분</h2>
+<div class="cards c3">
+  <div class="card"><div class="tag">요청 1</div><h4>수요 검증 방법 검토</h4><p>설문 11문항·대여소 관찰·실측 1회라는 설계가 수요를 보여 주기에 충분한지, 표본을 늘릴 방법이 있는지</p></div>
+  <div class="card"><div class="tag">요청 2</div><h4>공식 정보 확인 경로</h4><p>셔틀 중간 정류장 시각, 연세택시 요금처럼 추정한 값을 학교 공식 자료로 확인할 수 있는 방법</p></div>
+  <div class="card"><div class="tag">요청 3</div><h4>최종 결과물 중점</h4><p>최종 발표·보고서에서 기능 시연과 수요 근거 중 어디에 비중을 두어야 하는지</p></div>
+</div>
+</div>
+
+<div class="sec">
+<h3>자료 출처</h3>
+<div class="src">
+<p>[1] 원주시 교통정보센터, 시내버스 시간표(30·34·34-1번). its.wonju.go.kr, 2026.11.04 확인.</p>
+<p>[2] 연세대학교 통학버스 안내, 2026학년도 2학기 통학버스 운행 공지. ysbusticket.yonsei.ac.kr, 2026.11.04 확인.</p>
+<p>[3] OpenStreetMap contributors (ODbL), 미래캠퍼스 건물·정류장 데이터. Overpass API, 2026.11.25 조회.</p>
+<p>[4] OSRM / routing.openstreetmap.de, 도보·자전거·차량 경로 계산. 카카오맵 도보 길찾기(검증용, 2026.11.30).</p>
+<p>[5] 강원도 택시 기본요금 인상(2022.4) · 원주 시내버스 요금 인상(2023.1) 보도 · 원주시 공영 전기자전거 e바퀴로 누리집.</p>
+<p>[6] 산출물: 웹앱 https://headfromholly.github.io/door2class/, 캠퍼스_건물별_도보시간.csv, 이동수단_경로계산값.csv, build_v3.py(재현 스크립트), 수요조사 설문(구글폼).</p>
+</div>
+</div>
+</div>
+
+</body></html>
