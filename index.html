@@ -2175,7 +2175,7 @@ function applyTimeRules(r){
     const rate=taxiNightRate(st);
     if(rate){ r.cost=Math.round(r.cost*(1+rate)/100)*100; r.badges=[...(r.badges||[]),[`심야할증 ${rate*100}%`,'warn']]; r.detail=(r.detail||'')+` · 심야할증 ${rate*100}% 포함`; }
   }else if(r.mode==='bike'){
-    if(!inRange(st,5*60,60)) return {mode:'bike',off:true,reason:'e바퀴로 대여 시간(05:00~01:00)이 아니에요'};
+    if(!inRange(st,5*60,60)) r.badges=[...(r.badges||[]),['심야 대여 가능 여부 확인(안내: 05~01시)','warn']];
     const used=(r.segs||[]).filter(s=>s.k==='ride'||s.k==='wait').reduce((a,s)=>a+s.m,0);
     r.cost=bikeFare(used); r.detail=(r.detail||'')+` · 기본 15분 1,000원, 초과 1분당 100원`;
     if([12,1,2].includes(tripMonth())) r.badges=[...(r.badges||[]),['동절기(12~2월) 운영 중단 — 운영 여부 확인','warn']];
@@ -2189,7 +2189,7 @@ function applyTimeRules(r){
       const st=mod1440(start+(m.segs||[]).filter(s=>s[0]!=='ride').slice(0,1).reduce((a,s)=>a+s[1],0));
       if(m.k==='ytaxi'){ if(!inRange(st,6*60,60)){ m.offReason='연세택시 운영 시간(06:00~01:00)이 아니에요'; return true; } if(inRange(st,23*60,60)){ m.cost+=1000; m.note=(m.note?m.note+' · ':'')+'23시 이후 +1,000원'; } }
       if(m.k==='taxi'){ const rate=taxiNightRate(st); if(rate){ m.cost=Math.round(m.cost*(1+rate)/100)*100; m.note=(m.note?m.note+' · ':'')+`심야할증 ${rate*100}%`; } }
-      if(m.k==='bike'){ if(!inRange(st,5*60,60)){ m.offReason='e바퀴로 대여 시간(05:00~01:00)이 아니에요'; return true; } const used=(m.segs||[]).filter(s=>s[0]==='ride'||s[0]==='wait').reduce((a,s)=>a+s[1],0); m.cost=bikeFare(used);
+      if(m.k==='bike'){ if(!inRange(st,5*60,60)) m.warn=(m.warn?m.warn+' · ':'')+'심야 대여 가능 여부 확인'; const used=(m.segs||[]).filter(s=>s[0]==='ride'||s[0]==='wait').reduce((a,s)=>a+s[1],0); m.cost=bikeFare(used);
         if([12,1,2].includes(tripMonth())) m.warn=(m.warn?m.warn+' · ':'')+'동절기 운영 중단 확인'; }
       return true; });
   }; }
