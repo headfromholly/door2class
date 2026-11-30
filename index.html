@@ -301,6 +301,8 @@ body.nav-on{padding-bottom:260px}
 .ocr-amb{display:block;color:#b35c00;font-weight:700;font-size:11.5px;margin-top:2px}
 #presets,.presets{display:none!important}
 .note-fold{margin:14px 0 6px}.note-fold>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 2px}.note-fold[open]>summary{margin-bottom:6px}
+.nv-grab{display:flex;flex-direction:column;align-items:center;gap:3px;margin:-8px -16px 6px;padding:6px 0 4px;cursor:ns-resize;touch-action:none;user-select:none;color:var(--muted);font-size:11.5px}.nv-grab i{width:44px;height:5px;border-radius:9px;background:var(--line)}
+.nv-map{border-radius:12px;overflow:hidden;margin:0 0 8px;background:var(--bg)}.nav-panel{max-height:calc(100vh - 16px);overflow:auto}
 .gl-reset{margin-left:auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}.gl-reset:hover{border-color:var(--accent)}
 .gl-item{border-radius:10px}.gl-item .gl-row{width:100%}.gl-item.open{background:var(--accent-soft)}
 .gl-chev{display:inline-block;margin-left:4px;transition:transform .15s}.gl-item.open .gl-chev{transform:rotate(180deg)}
@@ -2225,7 +2227,7 @@ function startNav(r){
   const from=$('#from').value,to=$('#to').value; if(!from||!to||!r||r.off) return;
   const o=coordinates(from),d=coordinates(to),dur=Math.max(1,r.arrive-r.leave),d0=Math.max(30,distM(o,d));
   NAV.plan={mode:r.mode,o,d,dur,d0,rate:dur/d0,toName:placeName(to),start:Date.now(),target:navTarget()};
-  NAV.on=true; NAV.last=null; NAV.track=[]; NAV.logged=null;
+  NAV.on=true; NAV.last=null; NAV.track=[]; NAV.path=[]; NAV.logged=null; NAV.userMoved=false; navMapReset();
   $('#navPanel').hidden=false; document.body.classList.add('nav-on');
   try{navigator.wakeLock?.request('screen').then(w=>NAV.wake=w).catch(()=>{});}catch(e){}
   if(!('geolocation' in navigator)||!window.isSecureContext){ navTimerMode('이 화면에선 위치 정보를 쓸 수 없어 예상 시간 타이머로 안내해요.'); return; }
@@ -2250,6 +2252,7 @@ function stopNav(){
 function navOnPos(p){
   const c=[p.coords.latitude,p.coords.longitude],t=Date.now();
   NAV.track.push({c,t}); if(NAV.track.length>12) NAV.track.shift();
+  const lp=NAV.path.at(-1); if(!lp||distM(lp,c)>=4) NAV.path.push(c);
   NAV.last={c,acc:p.coords.accuracy,t,speed:p.coords.speed};
   navPaint(navCalc(NAV.last));
 }
@@ -2270,7 +2273,7 @@ function navTimerMode(msg){
   clearInterval(NAV.timer); NAV.timer=setInterval(tick,1000); tick();
 }
 function navPaint(s){
-  const P=NAV.plan, M=MODES[P.mode], el=$('#navPanel'); if(!P||!el) return;
+  const P=NAV.plan, M=MODES[P.mode], el=$('#nvBody'); if(!P||!el) return;
   const remTxt=s.rem==null?'--':s.rem<1?'1분 미만':`${Math.ceil(s.rem)}분`;
   let late='';
   if(s.rem!=null&&P.target!=null&&!s.arrived){
@@ -2290,9 +2293,11 @@ function navPaint(s){
     ${s.arrived&&window.__last?(NAV.logged==null?`<div class="nv-ask">이번 이동을 <b>이동 수요</b>로 기록할까요? <span class="hint" style="margin:0">셔틀 증편·합승 매칭의 근거가 돼요</span><div class="nv-ask-b"><button type="button" class="btn" data-nav-log>기록하기</button><button type="button" class="btn ghost" data-nav-nolog>괜찮아요</button></div></div>`
       :`<div class="nv-status">${NAV.logged?'✅ 이동 수요에 기록했어요 (📊 내 기록 탭에서 볼 수 있어요)':'기록하지 않았어요'}</div>`):''}
     <div class="nv-act"><button type="button" class="btn ghost" data-nav-recalc>지금 위치·시각으로 다시 계산</button><button type="button" class="btn" data-nav-stop>안내 끝내기</button></div>`;
+  NAV.lastS=s; navMapUpdate(s);
 }
 (function initNav(){
-  document.body.insertAdjacentHTML('beforeend','<div class="nav-panel" id="navPanel" role="region" aria-live="polite" aria-label="남은 시간 안내" hidden></div>');
+  document.body.insertAdjacentHTML('beforeend','<div class="nav-panel" id="navPanel" role="region" aria-label="남은 시간 안내" hidden><div class="nv-grab" id="nvGrab" role="button" tabindex="0" aria-label="위로 올리면 지도, 내리면 접기"><i></i><span id="nvGrabTxt">▲ 위로 올리면 지도</span></div><div class="nv-map" id="navMap" style="height:0"></div><div id="nvBody" aria-live="polite"></div></div>');
+  initNavSheet();
   document.addEventListener('click',e=>{
     const go=e.target.closest('[data-nav]');
     if(go){ e.stopPropagation(); const r=(window.__glRows||[]).find(x=>x.mode===go.dataset.nav); startNav(r); return; }
@@ -2334,6 +2339,68 @@ function navPaint(s){
   det.innerHTML='<summary>ⓘ 데이터와 계산 기준 보기</summary>';
   note.before(det); det.append(note);
 })();
+
+// ---------- 안내 창 늘이기·줄이기 + 지도에 현위치(온 길·남은 길) ----------
+// 손잡이를 위로 끌면 지도가 커지고, 내리면 작아짐(끄는 동안 실시간으로 크기 변경). 짧게 누르면 열기/닫기.
+const NMAP={map:null,layer:null,h:0,svg:false};
+function navMapReset(){ NMAP.h=0; const m=$('#navMap'); if(m) m.style.height='0px'; const t=$('#nvGrabTxt'); if(t) t.textContent='▲ 위로 올리면 지도'; if(NMAP.layer) NMAP.layer.clearLayers(); }
+function setNavMapH(h,final){
+  const max=Math.round(innerHeight*0.62); h=Math.max(0,Math.min(max,h)); NMAP.h=h;
+  $('#navMap').style.height=h+'px';
+  $('#nvGrabTxt').textContent=h>40?'▼ 내리면 지도 접기':'▲ 위로 올리면 지도';
+  if(h>40){ ensureNavMap(); if(NMAP.map) NMAP.map.invalidateSize(false); navMapUpdate(NAV.lastS||{}); }
+}
+function initNavSheet(){
+  const g=$('#nvGrab'); let y0=null,h0=0,moved=false,raf=0,ny=0;
+  g.addEventListener('pointerdown',e=>{ y0=e.clientY; ny=y0; h0=NMAP.h; moved=false; try{g.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); });
+  g.addEventListener('pointermove',e=>{ if(y0==null) return; ny=e.clientY; if(Math.abs(ny-y0)>4) moved=true;
+    if(!raf) raf=requestAnimationFrame(()=>{ raf=0; if(y0!=null) setNavMapH(h0+(y0-ny),false); }); });
+  const up=()=>{ if(y0==null) return; const dy=y0-ny; y0=null;
+    if(!moved) setNavMapH(NMAP.h>40?0:Math.round(innerHeight*0.45),true);
+    else setNavMapH(h0+dy<60?0:h0+dy,true); };
+  g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up);
+  g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setNavMapH(NMAP.h>40?0:Math.round(innerHeight*0.45),true);} });
+}
+function ensureNavMap(){
+  if(NMAP.map||NMAP.svg) return;
+  if(typeof L!=='undefined'&&typeof mapsOK!=='undefined'&&mapsOK){
+    NMAP.map=L.map('navMap',{zoomControl:false}); baseTiles().addTo(NMAP.map); NMAP.layer=L.layerGroup().addTo(NMAP.map);
+    NMAP.map.on('dragstart',()=>{ NAV.userMoved=true; });
+  } else NMAP.svg=true;
+}
+function navMePos(s){
+  if(NAV.last&&!NAV.plan.timer) return {c:NAV.last.c,est:false};
+  const P=NAV.plan, f=Math.max(0,Math.min(1,s.prog||0));
+  return {c:[P.o[0]+(P.d[0]-P.o[0])*f,P.o[1]+(P.d[1]-P.o[1])*f],est:true}; // 위치를 못 쓰면 타이머 진행률로 예상 위치
+}
+function navMapUpdate(s){
+  if(NMAP.h<=40||!NAV.plan) return; ensureNavMap();
+  const P=NAV.plan, M=MODES[P.mode], col=cssVar((M.c.match(/--[\w-]+/)||[''])[0])||'#2f8a57', me=navMePos(s||{});
+  const done=NAV.path.length?[P.o,...NAV.path]:[P.o,me.c];
+  let walked=0; for(let i=1;i<done.length;i++) walked+=distM(done[i-1],done[i]);
+  const left=distM(me.c,P.d), tip=`${me.est?'예상 위치 · ':'현위치 · '}온 거리 약 ${fmtDist(walked)} · 남은 약 ${fmtDist(left)}`;
+  if(NMAP.map){
+    const Lg=NMAP.layer; Lg.clearLayers();
+    L.polyline(done,{color:col,weight:6,opacity:.9}).addTo(Lg);
+    L.polyline([me.c,P.d],{color:col,weight:4,opacity:.7,dashArray:'8 8'}).addTo(Lg);
+    L.circleMarker(P.o,{radius:7,color:'#fff',weight:2,fillColor:'#286652',fillOpacity:1}).bindTooltip('출발').addTo(Lg);
+    L.circleMarker(P.d,{radius:9,color:'#fff',weight:2,fillColor:'#af4b32',fillOpacity:1}).bindTooltip(P.toName,{permanent:true,direction:'top',offset:[0,-8]}).addTo(Lg);
+    if(NAV.last&&NAV.last.acc&&!me.est) L.circle(me.c,{radius:NAV.last.acc,color:'#2a7de1',weight:1,fillOpacity:.12}).addTo(Lg);
+    L.circleMarker(me.c,{radius:8,color:'#fff',weight:3,fillColor:'#2a7de1',fillOpacity:1}).bindTooltip(tip,{permanent:true,direction:'bottom',offset:[0,10],className:'mk-time'}).addTo(Lg);
+    if(!NAV.userMoved) NMAP.map.fitBounds([P.o,P.d,me.c],{padding:[40,40],maxZoom:18,animate:false});
+  } else {
+    const el=$('#navMap'), W=el.clientWidth||360, H=NMAP.h, bb=bboxOf([P.o,P.d,me.c,...NAV.path],0.003), Pj=vProj(bb,W,H,24);
+    const pl=a=>a.map(c=>Pj.x(c[1]).toFixed(1)+','+Pj.y(c[0]).toFixed(1)).join(' ');
+    el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tip)}"><rect width="${W}" height="${H}" fill="var(--vm-land,#eef0ea)"/>
+      <polyline points="${pl(done)}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${pl([me.c,P.d])}" fill="none" stroke="${col}" stroke-width="4" stroke-dasharray="8 8" opacity=".7"/>
+      <circle cx="${Pj.x(P.o[1])}" cy="${Pj.y(P.o[0])}" r="7" fill="#286652" stroke="#fff" stroke-width="2"/>
+      <circle cx="${Pj.x(P.d[1])}" cy="${Pj.y(P.d[0])}" r="9" fill="#af4b32" stroke="#fff" stroke-width="2"/><text x="${Pj.x(P.d[1])}" y="${Pj.y(P.d[0])-14}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${esc(P.toName)}</text>
+      <circle cx="${Pj.x(me.c[1])}" cy="${Pj.y(me.c[0])}" r="8" fill="#2a7de1" stroke="#fff" stroke-width="3"/>
+      <text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${esc(tip)}</text></svg>`;
+  }
+}
+addEventListener('resize',()=>{ if(NMAP.h>40) setNavMapH(NMAP.h,true); });
 
 initNow();
 initCalib();
