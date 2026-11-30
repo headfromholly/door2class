@@ -153,7 +153,7 @@ ul.clean{margin:0 0 3mm; padding-left:4.5mm} ul.clean li{margin-bottom:1.5mm; co
   <div class="part"><h4>1부 · 컨셉페이퍼</h4>
     <ol><li>무엇을 — 강의실까지 가는 방법을 한 화면에</li><li>왜 — 직접 겪은 문제</li><li>어떻게 — 데이터와 방법</li><li>프로젝트 유형 — 수요응답형</li></ol></div>
   <div class="part"><h4>2부 · 추진 성과물 (Output)</h4>
-    <ol><li>산출물 한눈에</li><li>무엇이 바뀌었나 · 피드백 반영</li><li>데이터와 계산 방법</li><li>구현 — 앱 기능</li><li>테스트 — 생활 장면</li><li>발견</li><li>수요 검증 설계</li><li>한계와 다음 단계</li></ol></div>
+    <ol><li>산출물 한눈에</li><li>무엇이 바뀌었나 · 피드백 반영</li><li>데이터와 계산 방법</li><li>구현 — 앱 기능</li><li>테스트 — 생활 장면</li><li>발견</li><li>수요 검증 계획</li><li>한계와 다음 단계</li></ol></div>
   <div class="part"><h4>3부 · 추가 질문과 멘토링 요청</h4>
     <ol><li>여쭙고 싶은 점</li><li>멘토링 요청 내용</li><li>자료 출처</li></ol></div>
 </div>
@@ -195,7 +195,7 @@ ul.clean{margin:0 0 3mm; padding-left:4.5mm} ul.clean li{margin-bottom:1.5mm; co
   <div class="card"><div class="tag">경험 3 · 자전거</div><h4>아침 10시 전 기숙사 앞 e바퀴로가 없다</h4><p>자전거가 밤사이 강의동(학생회관·미래관) 쪽으로 몰린다.</p><div class="arrow">→ 건물별 가까운 대여소·도보시간, 오전 부족 경고</div></div>
   <div class="card"><div class="tag">경험 4 · 연세택시</div><h4>혼자 타면 약 9,000원</h4><p>3명이 합승하면 1인 3,000원이지만, 같이 탈 사람을 찾기 어렵다.</p><div class="arrow">→ 혼자·2명·3명 합승 1인 요금과 일반 택시 요금 비교</div></div>
 </div>
-<p style="margin-top:3mm; font-size:8.8pt; color:var(--mut)">다만 이것은 나의 경험이므로, 다른 학생도 같은 불편을 겪는지 설문·관찰로 확인한다(2부 06).</p>
+<p style="margin-top:3mm; font-size:8.8pt; color:var(--mut)">다만 이것은 나의 경험이므로, 다른 학생도 같은 불편을 겪는지 설문·관찰·실측으로 확인해 나간다(2부 06).</p>
 </div>
 </div>
 
@@ -416,24 +416,26 @@ ul.clean{margin:0 0 3mm; padding-left:4.5mm} ul.clean li{margin-bottom:1.5mm; co
 
 <div class="page">
 <div class="sec">
-<div class="no">06 · 수요 검증 설계</div>
-<h2>“정말 필요한가”를 확인하는 세 가지 방법</h2>
-<div class="cards c3">
-  <div class="card"><div class="tag">구글 설문 · 11문항</div><p>외출 빈도·목적지, 갈 때/올 때 수단, 불편 요인, 귀교 시간대, 외출 포기 경험, e바퀴로 부족 경험, <b>앱 사용 의향(1~5)</b>, <b>택시 합승 적정 1인 요금</b></p><div class="arrow">11/26~27 배포 · 10명 이상</div></div>
-  <div class="card"><div class="tag">기숙사 앞 대여소 관찰</div><p>평일 08·09·10시 연세플라자 앞 e바퀴로 대여 가능 대수 기록</p><div class="arrow">2~3일</div></div>
-  <div class="card"><div class="tag">실제 이동 실측</div><p>정류장 도착·승차·하차·건물 도착 시각을 기록해 앱 추정과 비교. 정류장 → 창조관은 카카오맵으로 1차 대조 완료</p><div class="arrow">1회 이상</div></div>
+<div class="no">06 · 수요 검증 계획</div>
+<h2>“정말 필요한가”를 데이터로 확인해 나가는 방법</h2>
+<p>지금까지는 나의 경험과 공개 데이터로 서비스를 만들었다. 다음 단계에서는 <b>다른 학생들도 같은 불편을 겪는지</b>, <b>앱의 추정 시간이 실제와 맞는지</b>를 아래 네 가지 데이터로 확인해 나간다.</p>
+<div class="cards c2">
+  <div class="card"><div class="tag">① 구글 설문 · 11문항 (약 1분 30초)</div><p>외출 빈도·목적지, 갈 때/올 때 수단, 불편 요인, 귀교 시간대, 외출 포기 경험, e바퀴로 부족 경험, <b>앱 사용 의향(1~5)</b>, <b>택시 합승 적정 1인 요금</b></p><div class="arrow">기숙사·학과 단톡방 배포 → 응답 30명 이상 목표</div></div>
+  <div class="card"><div class="tag">② 기숙사 앞 대여소 관찰</div><p>평일 08·09·10시 연세플라자 앞 e바퀴로 대여 가능 대수를 앱 화면으로 기록</p><div class="arrow">평일 3일 이상 · 시간대별 평균 대수</div></div>
+  <div class="card"><div class="tag">③ 실제 이동 실측</div><p>정류장 도착·승차·하차·건물 도착 시각을 기록해 앱 추정과 비교. 정류장 → 창조관은 카카오맵으로 1차 대조 완료(4분 → 5분 보정)</p><div class="arrow">버스·셔틀 각 2회 이상 · 오차(분) 기록</div></div>
+  <div class="card"><div class="tag">④ 앱 안에서 쌓이는 기록</div><p>▶ 출발하기로 도착할 때 남기는 <b>걸음 기록</b>(구간·시간·km/h)과 <b>이동 수요 기록</b>(언제, 어디서 어디로)</p><div class="arrow">여러 학생 기록 → 평균 속도·오르막 보정</div></div>
 </div>
-<h3>설문 결과 요약</h3>
+<h3>모은 데이터로 확인할 것</h3>
 <table>
-<tr><th style="width:50%">항목</th><th>결과</th></tr>
-<tr><td>응답 수</td><td class="blank">　명 (편의표본)</td></tr>
-<tr><td>지난 7일 시내 외출 1회 이상 비율</td><td class="blank">　%</td></tr>
-<tr><td>가장 큰 불편 1위</td><td class="blank">　</td></tr>
-<tr><td>18시 이후 귀교 비율</td><td class="blank">　%</td></tr>
-<tr><td>e바퀴로 자전거 부족 경험</td><td class="blank">　%</td></tr>
-<tr><td>앱 사용 의향 평균 (1~5)</td><td class="blank">　점</td></tr>
-<tr><td>택시 합승 의향 / 적정 1인 요금</td><td class="blank">　% / 　원</td></tr>
+<tr><th style="width:34%">확인할 질문</th><th style="width:30%">근거가 될 데이터</th><th>결과에 따라 바꿀 것</th></tr>
+<tr><td>다른 학생도 “언제 나가야 할지 모르는” 불편을 겪는가?</td><td>설문 불편 요인 · 외출 포기 경험</td><td>불편이 큰 상황(등교·귀가·외출)부터 기능 우선순위 조정</td></tr>
+<tr><td>셔틀이 없는 저녁에 수요가 몰리는가?</td><td>설문 귀교 시간대 · 앱 이동 수요 기록</td><td>연세택시 합승 매칭·셔틀 시간 조정 제안의 근거</td></tr>
+<tr><td>합승이 실제로 이뤄질 수 있는가?</td><td>합승 의향 · 적정 1인 요금</td><td>합승 매칭 기능을 만들지 여부와 요금 기준</td></tr>
+<tr><td>아침 자전거 부족이 반복되는가?</td><td>대여소 관찰 대수</td><td>“오전 부족” 경고 시간대, 재배치 제안</td></tr>
+<tr><td>앱 시간이 실제와 맞는가?</td><td>이동 실측 · 걸음 기록</td><td>추정 계수(셔틀 ×1.3, 버스 ×1.5, 캠퍼스 도보 ×1.2) 보정</td></tr>
+<tr><td>학생들이 실제로 쓰겠는가?</td><td>앱 사용 의향(1~5)</td><td>서비스를 계속 키울지, 범위를 좁힐지 판단</td></tr>
 </table>
+<p style="font-size:8.8pt; color:var(--mut)">결과는 다음 멘토링에서 공유하고, 설문 표본은 편의표본임을 함께 밝힌다.</p>
 </div>
 </div>
 
