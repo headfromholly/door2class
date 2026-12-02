@@ -1858,7 +1858,14 @@ function initCalib(){
     if(!watch){ if($('#cFrom').value===$('#cTo').value){$('#cMsg').textContent='출발과 도착을 다른 건물로 골라 주세요.';return;}
       watch={start:Date.now(),from:$('#cFrom').value,to:$('#cTo').value,mode:cMode}; lsSet(WATCHKEY,watch); tick=setInterval(show,1000); show();
       $('#cMsg').textContent='스톱워치를 시작했어요. 도착하면 같은 버튼을 누르세요. 화면을 닫아도 시작 시각은 기억해요.'; return; }
-    const mins=(Date.now()-watch.start)/60000; $('#cFrom').value=watch.from; $('#cTo').value=watch.to; cMode=watch.mode;
+    const mins=(Date.now()-watch.start)/60000;
+    if(mins<0.3){ // 너무 짧음 → 버리지 말고 계속 재기 (실수로 누른 경우 취소)
+      $('#cMsg').innerHTML=`아직 <b>${Math.round(mins*60)}초</b>밖에 안 지나서 저장하지 않았어요. 스톱워치는 계속 돌아가니 <b>${esc(watch.to)}</b>에 도착하면 다시 눌러 주세요. <button type="button" class="btn ghost" id="cCancel" style="margin-top:6px">잘못 눌렀어요 · 취소</button>`;
+      $('#cCancel').onclick=()=>{ watch=null; lsSet(WATCHKEY,null); show(); $('#cMsg').textContent='스톱워치를 취소했어요. 기록은 저장하지 않았어요.'; };
+      return; }
+    if(mins>=90){ watch=null; lsSet(WATCHKEY,null); show();
+      $('#cMsg').textContent=`시작한 지 ${Math.round(mins)}분이 지나 있어서 저장하지 않았어요. 도착 버튼을 깜빡하셨다면 실제 걸린 시간을 분 입력 칸에 직접 넣어 주세요.`; return; }
+    $('#cFrom').value=watch.from; $('#cTo').value=watch.to; cMode=watch.mode;
     $('#cMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.m===cMode));
     watch=null; lsSet(WATCHKEY,null); show(); saveCalib(mins);
   };
