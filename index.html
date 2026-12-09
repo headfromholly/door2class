@@ -537,6 +537,19 @@ body{line-height:1.6;-webkit-font-smoothing:antialiased}
   .tabs.v5-bnav .tab.on{background:#23395e!important;color:#eaf1ff!important}
 }
 
+/* ⑬ 내 이동 기록 */
+.v5-trips h2{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+.vt-list{list-style:none;margin:0;padding:0}
+.vt-list li{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.vt-list li:first-child{border-top:0}
+.vt-when{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.vt-route{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-min{font-variant-numeric:tabular-nums}
+.vt-diff{font-size:12px;padding:1px 7px;border-radius:99px;background:var(--v5-blue-l,#e8f0fd);color:var(--v5-navy,#0C2D5A)}
+.vt-diff.slow{background:#fdecea;color:#a3261b}
+@media (prefers-color-scheme:dark){.vt-diff{background:#23395e;color:#eaf1ff}.vt-diff.slow{background:#4a1f1b;color:#ffd7d2}}
+.v5-trip br{display:block;content:"";margin-top:2px}
+
 </style>
 </head>
 <body>
@@ -2945,6 +2958,67 @@ function v5GpsNear(gps,k){ const v=D.buildings[k]; return !!(gps&&v&&distanceMet
   tabs.classList.add('v5-bnav');
   tabs.addEventListener('click',()=>{ if(matchMedia('(max-width:640px)').matches) scrollTo({top:0,behavior:'smooth'}); });
 })();
+
+// ---------- ⑬ 도착하면 "이번 이동 N분 걸렸어요 · 내 기록에 남길까요?" (모든 수단·내 위치 출발도) ----------
+// 기존 '내 걸음 기록' 질문은 캠퍼스 건물→건물 걷기/뛰기만 떴음. 그 밖의 이동도 실제 걸린 시간을 남길 수 있게.
+// GPS가 실내에서 안 잡히거나 타이머 안내일 때는 '🏁 도착했어요' 버튼으로 직접 도착 처리.
+const TRIPKEY='d2c-trips-v5';
+let trips=[]; try{ trips=JSON.parse(localStorage.getItem(TRIPKEY)||'[]')||[]; }catch(e){ trips=[]; }
+function tripMin(){ const P=NAV.plan; if(!P) return 0; return Math.max(0,((NAV.arriveAt??activeNow())-P.start)/60000); }
+function tripRepaint(){ navPaint(NAV.last&&!NAV.plan.timer?navCalc(NAV.last):(NAV.lastS||{arrived:true,prog:1})); }
+function fmtMin(m){ return m<1?'1분 미만':m<60?`${Math.round(m)}분`:`${Math.floor(m/60)}시간 ${Math.round(m%60)}분`; }
+
+const _v5StartNav=startNav;
+startNav=function(r){ NAV.manualArrive=false; NAV.arriveAt=null; NAV.tripAsked=null; NAV.tripSavedAt=null; return _v5StartNav(r); };
+
+const _v5NavPaint=navPaint;
+navPaint=function(s){
+  s=s||{};
+  if(NAV.manualArrive&&!s.arrived) s={...s,arrived:true,prog:1,rem:0};
+  // 타이머 안내는 '예상 시간이 끝난 것'일 뿐이라, 직접 도착을 눌러야 실제 시간으로 침
+  const timerEnd=NAV.plan?.timer&&s.arrived&&!NAV.manualArrive;
+  if(s.arrived&&!timerEnd&&NAV.arriveAt==null) NAV.arriveAt=activeNow();
+  _v5NavPaint(s);
+  const el=$('#nvBody'), P=NAV.plan; if(!el||!P) return;
+  const act=el.querySelector('.nv-act');
+  if(!s.arrived||timerEnd){
+    if(act&&NAV.on) act.insertAdjacentHTML('afterbegin',`<button type="button" class="btn ghost" data-nav-arrive>🏁 ${timerEnd?'지금 도착했어요':'도착했어요'}</button>`);
+    if(timerEnd){ const big=el.querySelector('.nv-big'); if(big) big.innerHTML='<small>예상 시간이 다 됐어요</small> 도착하면 🏁'; }
+    return;
+  }
+  if(walkTripInfo()) return; // 건물→건물 걷기는 기존 '내 걸음 기록' 질문이 시간까지 보여 줌
+  const m=tripMin(), diff=Math.round(m-P.dur);
+  const cmp=diff===0?'예상과 같아요':diff>0?`예상(${fmtMin(P.dur)})보다 ${diff}분 더 걸렸어요`:`예상(${fmtMin(P.dur)})보다 ${-diff}분 빨랐어요`;
+  let html;
+  if(NAV.tripAsked==null) html=`<div class="nv-ask v5-trip">이번 이동 <b>${fmtMin(m)}</b> 걸렸어요. <span class="hint" style="margin:0">${cmp}</span><br>걸린 시간을 <b>내 기록</b>에 남길까요?<div class="nv-ask-b"><button type="button" class="btn" data-trip-save>남기기</button><button type="button" class="btn ghost" data-trip-no>괜찮아요</button></div></div>`;
+  else html=NAV.tripAsked?`<div class="nv-status">✅ ${fmtMin(m)} 걸린 이동을 남겼어요 (📊 내 기록 탭) <button type="button" class="nv-link" data-trip-undo>↩ 취소</button></div>`:'';
+  const at=el.querySelector('.nv-ask, .nv-legend, .nv-act');
+  if(!html) return; at?at.insertAdjacentHTML('beforebegin',html):el.insertAdjacentHTML('beforeend',html);
+};
+
+function renderTrips(){
+  let box=$('#v5Trips'); const rec=$('#tab-rec'); if(!rec) return;
+  if(!box){ box=document.createElement('section'); box.id='v5Trips'; box.className='panel v5-trips'; const intro=rec.querySelector('.rec-intro'); intro?intro.after(box):rec.prepend(box); }
+  if(!trips.length){ box.innerHTML='<h2>🕒 내 이동 기록</h2><p class="hint">‘출발하기’로 안내를 받고 도착하면, 실제로 걸린 시간을 여기에 남길 수 있어요.</p>'; return; }
+  const row=t=>{ const M=MODES[t.mode]||{}, d=new Date(t.at), diff=Math.round(t.min-t.pred);
+    return `<li><span class="vt-when">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span class="vt-route">${M.icon||''} ${esc(t.from)} → ${esc(t.to)}</span><b class="vt-min">${fmtMin(t.min)}</b><span class="vt-diff ${diff>0?'slow':'fast'}">${diff===0?'예상대로':diff>0?`+${diff}분`:`${diff}분`}</span><button type="button" class="nv-link" data-trip-del="${t.at}" aria-label="이 기록 지우기">✕</button></li>`; };
+  box.innerHTML=`<h2>🕒 내 이동 기록 <span class="hint" style="margin:0">${trips.length}개</span></h2><ul class="vt-list">${trips.slice(0,30).map(row).join('')}</ul><p class="hint">예상 시간과 비교한 차이예요. 이 브라우저에만 저장돼요.</p>`;
+}
+function saveTrip(){
+  const P=NAV.plan; if(!P) return;
+  NAV.tripSavedAt=Date.now();
+  trips.unshift({at:NAV.tripSavedAt,from:P.fromV===GPS?'내 위치':placeName(P.fromV),to:P.toName,mode:P.mode,min:+tripMin().toFixed(1),pred:P.dur,gps:!P.timer&&!NAV.manualArrive});
+  lsSet(TRIPKEY,trips); renderTrips();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-nav-arrive]')){ NAV.manualArrive=true; if(NAV.arriveAt==null) NAV.arriveAt=activeNow(); tripRepaint(); return; }
+  if(e.target.closest('[data-trip-save]')){ saveTrip(); NAV.tripAsked=true; tripRepaint(); return; }
+  if(e.target.closest('[data-trip-no]')){ NAV.tripAsked=false; tripRepaint(); return; }
+  if(e.target.closest('[data-trip-undo]')){ trips=trips.filter(t=>t.at!==NAV.tripSavedAt); lsSet(TRIPKEY,trips); renderTrips(); NAV.tripAsked=null; tripRepaint(); return; }
+  const del=e.target.closest('[data-trip-del]');
+  if(del){ trips=trips.filter(t=>String(t.at)!==del.dataset.tripDel); lsSet(TRIPKEY,trips); renderTrips(); }
+});
+renderTrips();
 
 </script>
 </body>
