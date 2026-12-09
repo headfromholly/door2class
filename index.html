@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>문앞에서 강의실까지</title>
+<title>문앞에서 강의실까지 (v5 디자인)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <style>
 :root{
@@ -352,6 +352,192 @@ body.nav-on{padding-bottom:260px}
 @media (prefers-reduced-motion:reduce){.gl-chev{transition:none}}
 @media (max-width:820px){.gl-row{grid-template-columns:1fr auto}.gl-bar,.gl-sub{grid-column:1/-1}}
 </style>
+<style id="v5-design">
+/* ===== v5 디자인 레이어 (v4 위에 덮어씀) ===== */
+/* 글씨체: 앱에서 흔히 쓰는 Pretendard 하나로. 굵기는 한 단계씩 가볍게(800·900 → 세미볼드) */
+@font-face{font-family:"AppSans";font-weight:100 449;src:url("fonts/Pretendard-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"AppSans";font-weight:450 549;src:url("fonts/Pretendard-Medium.woff2") format("woff2"),url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"AppSans";font-weight:550 1000;src:url("fonts/Pretendard-SemiBold.woff2") format("woff2"),url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"AppSansTitle";font-weight:100 1000;src:url("fonts/Pretendard-Bold.woff2") format("woff2"),url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2") format("woff2");font-display:swap}
+body,button,input,select,textarea{font-family:"AppSans",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif!important;letter-spacing:0!important;word-break:keep-all}
+body{line-height:1.6;-webkit-font-smoothing:antialiased}
+.vmap text,.mk-b,.mk-stop{font-family:"AppSans","Malgun Gothic",sans-serif!important}
+
+/* 색: 남색·파랑 + 노란 포인트 (밝은 화면만) */
+:root{--accent:#0C2D5A;--accent-soft:#e9f0fa;--bg:#f4f7fb;--line:#d6dfeb;--muted:#5b6b80;--ink:#14233a;
+  --shuttle:#1F7A80;--bus:#2F6FCB;--taxi:#D9A21B;--ytaxi:#B86E0A;--bike:#3E9A4B;--foot:#6E8F3A;--walk:#7FA24A;--wait:#F0C75E}
+:root{--v5-navy:#0C2D5A;--v5-blue:#1F5BA8;--v5-blue-l:#e6eef9;--v5-amber:#F2A516;--v5-amber-l:#FFF4DA}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v5-blue-l:#22344d;--v5-amber-l:#3a2f17}}
+:root[data-theme="dark"]{--v5-blue-l:#22344d;--v5-amber-l:#3a2f17}
+
+/* ① 첫 화면 배경: 남색 + 산 능선 + 점선 길 */
+.wrap>.top,.wrap>h1,.wrap>.lead{display:none!important}
+.v5-hero{position:relative;background:var(--v5-navy);color:#fff;border-radius:22px;padding:30px 26px 78px;margin:0 0 18px;overflow:hidden}
+.v5-hero svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:96px}
+.v5-hero .brand{font-size:12.5px;color:#9fb8d8;font-weight:600;position:relative}
+.v5-hero h1{font-family:"AppSansTitle","AppSans",sans-serif!important;font-weight:700;font-size:clamp(26px,4.4vw,40px);line-height:1.2;margin:8px 0 6px;position:relative;color:#fff}
+.v5-hero p{font-size:14px;color:#cfe0f6;margin:0;max-width:640px;position:relative}
+.v5-hero .tag{position:absolute;right:18px;top:18px;font-size:11px;font-weight:700;background:var(--v5-amber);color:#3b2600;border-radius:999px;padding:3px 9px}
+
+/* ② 큰 동그란 ▼ : 장소 고르기·시각·선택 상자 */
+.pk-btn{border-radius:14px!important;border:1.5px solid var(--line)!important;border-left:6px solid var(--c,var(--line))!important;background:var(--panel)!important;min-height:52px!important;padding:6px 7px 6px 12px!important}
+.pk-btn:hover{border-color:var(--v5-blue)!important;border-left-color:var(--c,var(--v5-blue))!important}
+.pk-caret{flex:none;width:36px;height:36px;border-radius:50%;background:var(--v5-blue-l);color:var(--v5-blue)!important;display:flex;align-items:center;justify-content:center;font-size:0!important}
+.pk-caret::after,.v5-chev::after{content:"";width:8px;height:8px;border-right:2.6px solid currentColor;border-bottom:2.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.v5-chev{flex:none;width:34px;height:34px;border-radius:50%;background:var(--v5-blue-l);color:var(--v5-blue);display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+.tp-btn{border-radius:14px!important;border:1.5px solid var(--line)!important;background:var(--panel)!important;min-height:52px!important;padding:4px 7px 4px 10px!important}
+.tp-btn:hover{border-color:var(--v5-blue)!important}
+#tab-route .form select{-webkit-appearance:none;appearance:none;border-radius:14px;border:1.5px solid var(--line);background-color:var(--panel);min-height:46px;padding-right:46px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Ccircle cx='15' cy='15' r='15' fill='%23e6eef9'/%3E%3Cpath d='M10 12.5l5 5 5-5' fill='none' stroke='%231F5BA8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;background-size:30px 30px;cursor:pointer}
+#tab-route .form select:hover{border-color:var(--v5-blue)}
+.form{border-radius:20px!important;box-shadow:0 6px 22px rgba(12,45,90,.07)}
+.swap{border-radius:50%!important}
+.gl-when{display:inline-flex!important;align-items:center;gap:8px;background:var(--v5-blue-l)!important;border:0!important;color:var(--accent)!important;padding:5px 5px 5px 14px!important;font-size:14px!important}
+.gl-sub .gl-chev{width:20px;height:20px;border-radius:50%;background:var(--v5-blue-l);color:var(--v5-blue);display:inline-flex!important;align-items:center;justify-content:center;font-size:11px;vertical-align:middle}
+.gl-when .v5-chev{width:26px;height:26px;background:var(--panel)}
+.gl-when .v5-chev::after{width:6px;height:6px;border-width:2.2px}
+.gl-when:hover{filter:brightness(.97)}
+
+/* ③ 출발까지 남은 시간 */
+.v5-cd{display:flex;align-items:center;gap:12px;background:var(--v5-amber-l);border:1px solid #F6D48A;border-radius:14px;padding:10px 14px;margin:8px 0 6px}
+.v5-cd .ti{font-size:24px;line-height:1}
+.v5-cd .t1{font-size:12.5px;margin-bottom:2px;color:#7a5200}
+.v5-cd .t2{font-size:14px;font-weight:600;color:#4d3300}
+.v5-cd .num{margin-left:auto;font-size:22px;font-weight:600;color:#4d3300;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v5-cd.now .num{color:#b23a10}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v5-cd .t1,:root:not([data-theme="light"]) .v5-cd .t2,:root:not([data-theme="light"]) .v5-cd .num{color:#f3d48c}}
+:root[data-theme="dark"] .v5-cd .t1,:root[data-theme="dark"] .v5-cd .t2,:root[data-theme="dark"] .v5-cd .num{color:#f3d48c}
+
+/* ④ 줄: 색 아이콘 + 이름·막대·한 줄 요약 + 큰 분 */
+.glance{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 12px;box-shadow:0 6px 22px rgba(12,45,90,.07)}
+.gl-head b{font-weight:600;font-size:18px}
+.gl-row{display:grid!important;grid-template-columns:44px 1fr auto!important;gap:4px 12px!important;align-items:center;padding:11px 12px 11px 10px!important;border-radius:14px!important}
+.v5-ic{grid-row:1;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;background:color-mix(in srgb,var(--mc) 16%,var(--panel));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mc) 45%,transparent)}
+.v5-mid{min-width:0;display:flex;flex-direction:column;gap:6px}
+.v5-mid .gl-name{font-size:15px}
+.v5-mid .gl-bar{height:10px!important;border-radius:5px;width:100%}
+.v5-mid .gl-sub{font-size:13px;line-height:1.5}
+.gl-row .gl-min{align-self:center;white-space:nowrap}
+.gl-row .gl-min b{font-weight:600;font-size:23px}
+.gl-row.best .gl-name::after{background:var(--v5-amber)!important;color:#3b2600!important}
+.gl-item.open{background:var(--v5-blue-l)!important;border-radius:14px}
+.gl-row:hover{background:color-mix(in srgb,var(--v5-blue-l) 60%,transparent)!important}
+.gl-detail{padding:2px 8px 12px 64px!important}
+@media (max-width:820px){.gl-row{grid-template-columns:44px 1fr auto!important}.gl-row .gl-bar,.gl-row .gl-sub{grid-column:auto!important}.gl-detail{padding-left:8px!important}}
+
+/* ⑤ 펼친 수단: 걷는 구간 줄무늬가 흘러감 */
+.gl-item.open .gl-bar i.sg-walk{background-size:14.14px 14.14px!important;animation:v5mv .8s linear infinite}
+@keyframes v5mv{to{background-position:14.14px 0}}
+.gl-item.open .gl-bar i.sg-ride{animation:v5pulse 1.6s ease-in-out infinite}
+@keyframes v5pulse{50%{filter:brightness(1.15)}}
+
+/* ⑥ 연세택시 인원: 알약 모양 선택 */
+.yseg{display:inline-flex!important;gap:0!important;background:var(--v5-blue-l);border-radius:999px;padding:3px;margin-top:8px}
+.yseg button{border:0!important;background:transparent!important;color:var(--accent)!important;font-weight:700!important;padding:6px 12px!important;font-size:12.5px!important;border-radius:999px!important}
+.yseg button.on{background:var(--v5-blue)!important;color:#fff!important;box-shadow:0 2px 6px rgba(31,91,168,.4)}
+:root[data-theme="dark"] .yseg button:not(.on){color:#cfe0f6!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .yseg button:not(.on){color:#cfe0f6!important}}
+
+/* ⑦ 출발하기: 눌리는 그라데이션 버튼 */
+.nav-go{background:linear-gradient(135deg,#2F7BE0 0%,#1F5BA8 55%,#163F7E 100%)!important;color:#fff!important;border-radius:14px!important;padding:13px 12px!important;font-size:15px!important;box-shadow:0 3px 0 #0C2D5A,0 8px 18px rgba(31,91,168,.32);transition:transform .08s,box-shadow .08s}
+.nav-go small{color:#d6e6fb;font-weight:600}
+.nav-go:active{transform:translateY(2px);box-shadow:0 1px 0 #0C2D5A}
+
+/* ⑧ 계산하는 동안 뼈대 화면 */
+.v5-sk{display:none}
+.glance.v5-loading .gl-item,.glance.v5-loading .v5-cd{display:none}
+.glance.v5-loading .v5-sk{display:block}
+.v5-sk .lab{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px;margin:6px 4px 4px}
+.v5-sk .spin{width:14px;height:14px;border:2px solid #c9d9ef;border-top-color:var(--v5-blue);border-radius:50%;animation:v5sp .7s linear infinite}
+.v5-sk .skrow{height:56px;border-radius:14px;margin:8px 0;background:linear-gradient(90deg,var(--accent-soft) 0%,var(--panel) 50%,var(--accent-soft) 100%);background-size:200% 100%;animation:v5sh 1s linear infinite}
+@keyframes v5sh{to{background-position:-200% 0}}
+@keyframes v5sp{to{transform:rotate(360deg)}}
+
+/* 탭 */
+.tabs .tab{border-radius:999px!important}
+.tabs .tab.on{background:var(--v5-navy)!important;color:#fff!important;border-color:var(--v5-navy)!important}
+
+@media (prefers-reduced-motion:reduce){.gl-item.open .gl-bar i,.v5-sk .skrow,.v5-sk .spin{animation:none!important}}
+@media (max-width:820px){#tab-route .form select{padding-right:36px;background-size:26px 26px;background-position:right 6px center;text-overflow:ellipsis}}
+:root[data-theme="dark"] .gl-sub .gl-chev,:root[data-theme="dark"] .v5-chev,:root[data-theme="dark"] .pk-caret{color:#cfe0f6!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gl-sub .gl-chev,:root:not([data-theme="light"]) .v5-chev,:root:not([data-theme="light"]) .pk-caret{color:#cfe0f6!important}}
+.glance[hidden]{display:none!important}
+.gl-sub .sg-note{font-weight:500;color:var(--ink)}
+.v5-maphead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v5-maphead h2{margin:0}
+.location-panel{padding-top:14px;padding-bottom:14px}
+
+/* 첫 화면 사진(실제 미래캠퍼스 길) — 위쪽 하늘에 남색을 덮어 글씨가 잘 보이게 */
+.v5-hero{--hero-img:url("img_v5/hero_campus_orig.jpg");min-height:300px;padding-bottom:40px;
+  background:linear-gradient(180deg,rgba(12,45,90,.86) 0%,rgba(12,45,90,.62) 38%,rgba(12,45,90,.18) 72%,rgba(12,45,90,.05) 100%),var(--hero-img) center 78%/cover no-repeat,var(--v5-navy)}
+.v5-hero svg{display:none}
+.v5-hero h1,.v5-hero p{text-shadow:0 1px 12px rgba(6,22,46,.45)}
+.v5-hero .credit{position:absolute;right:12px;bottom:8px;font-size:10.5px;color:rgba(255,255,255,.82);text-decoration:none;background:rgba(0,0,0,.28);padding:2px 7px;border-radius:999px}
+.v5-hero .credit:hover{text-decoration:underline}
+@media (max-width:820px){.v5-hero{min-height:260px;background-position:center,62% 80%,center}}
+
+/* ⑨ 로딩 표시 */
+.v5-busy{color:var(--v5-blue)!important;font-weight:600}
+.v5-busy::before{content:"";display:inline-block;width:13px;height:13px;margin:0 7px -2px 0;border:2px solid #c9d9ef;border-top-color:var(--v5-blue);border-radius:50%;animation:v5sp .7s linear infinite;vertical-align:baseline;box-sizing:border-box}
+.v5-prog{height:6px;border-radius:99px;background:var(--accent-soft,#e6eef9);overflow:hidden;margin:8px 0 4px;position:relative}
+.v5-prog[hidden]{display:none}
+.v5-prog i{position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:99px;background:linear-gradient(90deg,var(--v5-blue),#5aa0ff);animation:v5ind 1.1s ease-in-out infinite}
+.v5-prog.det i{width:var(--p,4%);animation:none;transition:width .35s ease}
+@keyframes v5ind{0%{left:-38%}100%{left:100%}}
+.v5-skli{list-style:none;height:62px;border-radius:14px;margin:8px 0;background:linear-gradient(90deg,var(--accent-soft,#e6eef9) 0%,var(--panel,#fff) 50%,var(--accent-soft,#e6eef9) 100%);background-size:200% 100%;animation:v5sh 1s linear infinite}
+.v5-btnbusy{position:relative;color:transparent!important;pointer-events:none}
+.v5-btnbusy::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:v5sp .7s linear infinite;box-sizing:border-box}
+.chip.v5-btnbusy::after{border-color:#c9d9ef;border-top-color:var(--v5-blue)}
+.modal-box{position:relative}
+.v5-waitcard{display:none}
+.modal-box.v5-wait #pmResults,.modal-box.v5-wait #pickMap{opacity:.35;filter:saturate(.6);transition:opacity .2s}
+.modal-box.v5-wait .v5-waitcard{display:flex;flex-direction:column;align-items:center;gap:6px;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:var(--panel,#fff);border-radius:18px;padding:18px 22px;box-shadow:0 12px 40px rgba(12,45,90,.22);text-align:center;z-index:5;min-width:230px}
+.v5-waitcard b{font-size:16px;color:var(--v5-navy,#0C2D5A)}
+.v5-waitcard small{font-size:12.5px;color:var(--muted,#667)}
+.v5-route{position:relative;width:120px;height:8px;border-radius:99px;background:repeating-linear-gradient(90deg,#c9d9ef 0 8px,transparent 8px 14px);margin:6px 0 4px}
+.v5-route i{position:absolute;top:50%;left:0;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--v5-blue);box-shadow:0 0 0 4px rgba(47,111,203,.2);animation:v5walk 1.4s ease-in-out infinite alternate}
+@keyframes v5walk{to{left:calc(100% - 14px)}}
+.nv-status.v5-gps::before{width:10px;height:10px;border:0;background:var(--v5-blue);animation:v5gps 1.2s ease-out infinite;margin-right:10px}
+@keyframes v5gps{0%{box-shadow:0 0 0 0 rgba(47,111,203,.55)}100%{box-shadow:0 0 0 12px rgba(47,111,203,0)}}
+@media (prefers-reduced-motion: reduce){.v5-busy::before,.v5-prog i,.v5-skli,.v5-btnbusy::after,.v5-route i,.nv-status.v5-gps::before{animation:none!important}.v5-prog:not(.det) i{width:100%;opacity:.5}}
+
+/* ⑪ 휴대폰 아래 탭 막대 */
+.tabs .tshort{display:none}
+@media (max-width:640px){
+  .tabs.v5-bnav{position:fixed;left:0;right:0;bottom:0;z-index:2600;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;overflow:visible;
+    background:var(--panel,#fff);border-top:1px solid var(--line);border-bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(12,45,90,.10)}
+  .tabs.v5-bnav .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px!important;border:0!important;border-radius:14px!important;
+    font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;min-height:54px;background:transparent!important;color:var(--muted)!important}
+  .tabs.v5-bnav .tab .tic{font-size:22px;line-height:1}
+  .tabs.v5-bnav .tab.on{background:var(--v5-blue-l,#e8f0fc)!important;color:var(--v5-navy,#0C2D5A)!important}
+  .tabs.v5-bnav .tlong{display:none}.tabs.v5-bnav .tshort{display:inline}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  body:has(.nav-panel:not([hidden])) .tabs.v5-bnav{display:none}
+  body:has(.modal:not([hidden])) .tabs.v5-bnav{display:none}
+  body:has(.pk-pop:not([hidden])) .tabs.v5-bnav{display:none}
+}
+
+/* ⑫ 휴대폰 첫 화면: 사진·⇅ 버튼·카드 여백을 줄여 내 위치로 출발까지 한 화면에 (12/9 2차 데모 적용) */
+@media (max-width:640px){
+  .wrap{padding-top:12px!important}
+  .v5-hero{min-height:0!important;height:auto!important;padding:22px 20px 42px!important;margin-bottom:14px!important}
+  .v5-hero h1{font-size:24px!important;line-height:1.25!important;margin:8px 0 6px!important}
+  .v5-hero p{font-size:13px!important;line-height:1.5!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .v5-hero .tag{font-size:10.5px!important;padding:2px 8px!important}
+  .form{padding:16px 16px!important}
+  .form label{margin-bottom:6px!important}
+  .form > .row{gap:8px!important}
+  .form > .row .swap{height:36px!important;width:36px!important;min-height:0!important;padding:0!important;font-size:17px!important;justify-self:center}
+  .form > .row2{margin-top:14px!important}
+  .location-controls{margin-top:14px!important}
+}
+/* 다크 모드에서 선택된 아래 탭 글씨가 안 보이던 것 */
+@media (max-width:640px) and (prefers-color-scheme:dark){
+  .tabs.v5-bnav .tab.on{background:#23395e!important;color:#eaf1ff!important}
+}
+
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -509,7 +695,7 @@ body.nav-on{padding-bottom:260px}
 <div class="modal" id="placeModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmTitle">
   <div class="modal-box">
     <h3 id="pmTitle">장소 직접 입력</h3>
-    <p class="d">가게·병원·건물 이름이나 동 이름을 입력하세요(예: 무실동 스타벅스). 앱에 들어 있는 원주 장소 약 2,400곳에서 바로 찾고, 결과를 누르면 그곳으로 정해져 지도에 표시되고 걸리는 시간이 나와요.</p>
+    <p class="d">가게·병원·건물 이름이나 동 이름을 입력하세요(예: 무실동 스타벅스). 앱에 들어 있는 원주 장소 약 2,580곳(매지리·흥업리 가게·자취방 포함)에서 바로 찾고, 결과를 누르면 그곳으로 정해져 지도에 표시되고 걸리는 시간이 나와요.</p>
     <form id="pmForm" class="pm-row"><input id="pmQ" placeholder="예: 원주세브란스기독병원, 무실동 스타벅스, 자취방 주소" autocomplete="off" aria-label="찾을 장소"><button class="btn" type="submit">찾기</button></form>
     <div class="extlinks" id="pmLinks"></div>
     <ul class="results" id="pmResults"></ul>
@@ -775,7 +961,7 @@ function render(){
     if(!fc){const r=campusOnly(fv,tv,wf,gps);
       $('#summary').innerHTML=`${fromName} → ${tv}: 걸어서 약 ${r.min}분 <small>캠퍼스 안 이동은 직선거리 ×1.3 (약 ${r.m}m)으로 추정합니다. ${cond==='arrive'?`${hm(T)}까지 가려면 ${hm(T-r.min)}에 출발하세요.`:`${hm(T+r.min)} 도착 예상.`}</small>`;}
     else $('#summary').innerHTML='현재 시제품은 <u>캠퍼스 ↔ 시내</u> 이동을 비교합니다.<small>한쪽을 캠퍼스 건물로 바꿔 주세요.</small>';
-    if(fc||gps||!campusCards(fv,tv,cond,T,wf)){ $('#cards').innerHTML=''; renderGlance([]); }
+    if(fc||(gps&&!(typeof v5GpsNear==='function'&&v5GpsNear(gps,fv)))||!campusCards(fv,tv,cond,T,wf)){ $('#cards').innerHTML=''; renderGlance([]); }
     window.__last=null;
     $('#logBtn').disabled=true;
     renderLog();
@@ -2547,6 +2733,219 @@ document.addEventListener('DOMContentLoaded',async()=>{
   else{ $('#streetMapStatus').textContent='외부 지도를 쓸 수 없는 화면이라 OpenStreetMap 데이터로 직접 그린 지도를 보여줘요.'; drawCampusAny(); }
   initTabs();
 },{once:true});
+</script>
+<script id="v5-design-js">
+const V5_POI=[["토스토","술집",37.278419,127.909305,"매지리 세동길 10-32"],["뚜레쥬르 원주흥업점","빵집",37.302414,127.920187,"흥업리 남원로 72"],["한라원룸","자취방",37.305057,127.909292,"흥업리 한라대길 12-34"],["고향뜰","식당",37.271171,127.906043,"매지리 북원로 1340-4"],["삼겹살마니아","식당",37.278302,127.909511,"매지리 세동길 10-31"],["우렁각시쌈밥","식당",37.303467,127.92006,"흥업리 남원로 83"],["페리카나 흥업점","식당",37.303245,127.920369,"흥업리 남원로 82"],["호수집","식당",37.281254,127.909037,"매지리 북원로 1453-14"],["원주매지청솔아파트","자취방",37.277639,127.910446,"매지리 세동길 51"],["매지현대아파트","자취방",37.279563,127.911953,"매지리 세동길 13"],["하이츠빌라","자취방",37.301388,127.923707,"흥업리 울업1길 36"],["세동전선생","식당",37.279511,127.910797,"매지리 세동길 10-5"],["이모네집","술집",37.279365,127.910462,"매지리 세동길 10-10"],["흥업손칼국수","식당",37.302414,127.920196,"흥업리 남원로 72"],["꼬꼬머꼬","식당",37.279406,127.910747,"매지리 세동길 10-7"],["GS25 원주연대점","편의점",37.277763,127.91079,"매지리 세동길 51-1"],["이디야커피 원주흥업점","카페",37.303749,127.919933,"흥업리 남원로 85"],["개건너이사왔네","식당",37.294848,127.907261,"흥업리 흥대길 97"],["BBQ 원주흥업점","식당",37.303746,127.919923,"흥업리 남원로 85"],["CU 원주매지점","편의점",37.277987,127.909688,"매지리 세동길 49"],["남원주보리밥","식당",37.303549,127.918374,"흥업리 사제로 16"],["올레 흥업점","술집",37.302626,127.919747,"흥업리 남원로 71"],["농가맛집 토요","식당",37.253951,127.910246,"매지리 매지회촌길 110"],["유진손두부","식당",37.274879,127.907138,"매지리 매남동길 2-1"],["개건너식당","식당",37.259267,127.901396,"매지리 북원로 1203-3"],["디디치킨 흥업점","식당",37.305029,127.912409,"흥업리 사제로 72"],["신해우소","술집",37.278508,127.910352,"매지리 세동길 37"],["CU 원주매지호수점","편의점",37.279853,127.911293,"매지리 세동길 15"],["뚜레쥬르 원주연세대점","빵집",37.277066,127.902406,"매지리 연세대길 1"],["해피스테이","자취방",37.281493,127.91539,"매지리 무수막1길 44"],["한고을","식당",37.293715,127.907409,"흥업리 흥대길 107-3"],["원주매지청솔아파트 상가동","가게",37.277727,127.910722,"매지리 세동길 51-1"],["백운가든","식당",37.285921,127.912291,"매지리 북원로 1507-14"],["이마트24 원주연세점","편의점",37.279757,127.911495,"매지리 세동길 15-1"],["HIM오피스텔 A동","자취방",37.27872,127.910955,"매지리 세동길 25-7"],["HIM오피스텔 B동","자취방",37.278706,127.91095,"매지리 세동길 25-7"],["스마트빌 C동","자취방",37.301151,127.923555,"흥업리 울업1길 32-2"],["스마트빌 D동","자취방",37.301171,127.923348,"흥업리 울업1길 32-3"],["스마트빌 E동","자취방",37.301266,127.923155,"흥업리 울업1길 30"],["푸실","식당",37.297665,127.922371,"흥업리 자재기길 46-2"],["이마트24 원주연대점","편의점",37.275238,127.907255,"매지리 매남동길 3"],["제일학사","자취방",37.281556,127.914232,"매지리 무수막1길 30-9"],["피자스쿨 원주흥업점","식당",37.302234,127.920149,"흥업리 남원로 70"],["GS25 한라대점","편의점",37.304558,127.910346,"흥업리 한라대길 12-2"],["카페투파인","카페",37.298676,127.908597,"흥업리 흥대길 66-35"],["공간포차","술집",37.303904,127.920435,"흥업리 남원로 90"],["셀렉토커피 원주흥업점","카페",37.301983,127.920006,"흥업리 울업2길 1"],["큰언니순대국","식당",37.270542,127.905914,"매지리 한촌길 4"],["푸르파파 원주흥업점","카페",37.301008,127.920197,"흥업리 남원로 52-11"],["이마트24 원주한라대점","편의점",37.304791,127.911964,"흥업리 사제로 73"],["배스킨라빈스 원주흥업점","카페",37.302746,127.919591,"흥업리 사제로 1"],["카페357","카페",37.284256,127.909032,"매지리 북원로 1477-20"],["애플하우스","자취방",37.275386,127.908159,"매지리 매남동길 9-3"],["길가에카페","카페",37.282507,127.91289,"매지리 무수막1길 18"],["와룡관","식당",37.278755,127.909719,"매지리 세동길 10-24"],["청년포차","술집",37.277791,127.910813,"매지리 세동길 51-1"],["이마트24 R원주대FOREST점","편의점",37.303446,127.920867,"흥업리 흥업텃둔길 4"],["주가람베이커리","빵집",37.303916,127.921135,"흥업리 흥업텃둔길 9"],["이마트24 원주매지점","편의점",37.278169,127.909085,"매지리 세동길 54"],["구이닭연구소 원주본점","식당",37.27843,127.910234,"매지리 세동길 39"],["한신포차 원주흥업점","술집",37.300948,127.920471,"흥업리 남원로 52-13"],["독수리요새","자취방",37.275419,127.907695,"매지리 매남동길 5-2"],["플로렌스","자취방",37.301249,127.921666,"흥업리 울업2길 17-1"],["흥업한끼갈래","식당",37.302075,127.919249,"흥업리 남원로 67-11"],["스스키노식당","식당",37.290205,127.916655,"흥업리 흥업밤골길 4-5"],["엠엔엠","술집",37.277914,127.909358,"매지리 세동길 53"],["메가MGC커피 원주흥업사거리점","카페",37.302971,127.920343,"흥업리 남원로 78"],["춘천평창갈비탕","식당",37.302338,127.917357,"흥업리 북원로 1720"],["NCICby포에스트","카페",37.278491,127.909392,"매지리 세동길 10-30"],["깡통","식당",37.302404,127.919524,"흥업리 남원로 67-2"],["다온빌","자취방",37.301297,127.921554,"흥업리 울업2길 17"],["기영이숯불두마리치킨 원주흥업점","식당",37.277731,127.910722,"매지리 세동길 51-1"],["헤세드","카페",37.279759,127.910882,"매지리 세동길 10-1"],["송이네등갈비","식당",37.300139,127.919365,"흥업리 남원로 46"],["주노","술집",37.278516,127.90941,"매지리 세동길 10-30"],["계절소리","카페",37.296809,127.908096,"흥업리 흥대길 76-5"],["하모니하우스","자취방",37.274842,127.907634,"매지리 매남동길 6"],["정환빌라","자취방",37.304764,127.914544,"흥업리 사제로 50-5"],["흥업태기산막국수","식당",37.306544,127.919263,"흥업리 남원로 111-17"],["흥업돌부대찌개","식당",37.301034,127.919579,"흥업리 남원로 56"],["나우원룸","자취방",37.305193,127.909406,"흥업리 한라대길 12-32"],["빽다방 원주흥업점","카페",37.300973,127.920458,"흥업리 남원로 52-13"],["마더하우스","자취방",37.278344,127.910134,"매지리 세동길 41"],["흥업스카이캐슬","자취방",37.297802,127.919084,"흥업리 남원로 20-1"],["카페로사리아","카페",37.301573,127.921255,"흥업리 울업2길 13-1"],["GS25 연세플라자점","편의점",37.276947,127.902437,"매지리 연세대길 1"],["GS25 연세학생회관점","편의점",37.281042,127.901353,"매지리 연세대길 1"],["GS25 연세청연학사점","편의점",37.275469,127.903037,"매지리 연세대길 1"],["GS25 연세백운관점","편의점",37.283731,127.898571,"매지리 연세대길 1"],["매지하우스","자취방",37.275631,127.908216,"매지리 매남동길 9-4"],["성공빌리지","자취방",37.301981,127.922555,"흥업리 울업1길 19-4"],["가마치통닭 원주흥업점","식당",37.302655,127.919748,"흥업리 남원로 71"],["은서빌","자취방",37.301341,127.921442,"흥업리 울업2길 15"],["CU 뉴원주흥업점","편의점",37.302015,127.920015,"흥업리 울업2길 1"],["학전","술집",37.279491,127.910522,"매지리 세동길 10-8"],["짬뽕타운 본점","식당",37.29047,127.916491,"흥업리 흥업밤골길 4-4"],["짱돌치킨","식당",37.275554,127.907444,"매지리 매남동길 3-2"],["빽투더포차","술집",37.279101,127.910188,"매지리 세동길 10-16"],["주당&천하","술집",37.302892,127.92027,"흥업리 남원로 76"],["역전할머니맥주 원주흥업점","술집",37.301818,127.91985,"흥업리 남원로 64"],["휴먼스빌","자취방",37.277253,127.908204,"매지리 북원로 1412-11"],["백스비어 원주흥업점","술집",37.300948,127.920471,"흥업리 남원로 52-13"],["한솔주택","자취방",37.301429,127.923031,"흥업리 울업1길 29"],["씨스페이스24 흥업점","편의점",37.301567,127.923438,"흥업리 울업1길 34"],["짬뽕마왕","식당",37.302679,127.91899,"흥업리 사제로 7-1"],["추억의연탄불고기","식당",37.275509,127.907231,"매지리 매남동길 1"],["아삭카페","카페",37.301008,127.920197,"흥업리 남원로 52-11"],["호야토스트","식당",37.276907,127.90254,"매지리 연세대길 1"],["원주집곱창","식당",37.278377,127.909151,"매지리 세동길 10-34"],["카페딕셔너리","카페",37.277051,127.902505,"매지리 연세대길 1"],["포에스트","카페",37.278519,127.90941,"매지리 세동길 10-30"],["아리아빌","자취방",37.303665,127.920523,"흥업리 흥업텃둔길 3"],["스테이션민","카페",37.277098,127.908162,"매지리 북원로 1412-9"],["한라드림빌","자취방",37.304224,127.912102,"흥업리 자감길 5-4"],["행운빌리지","자취방",37.30189,127.922666,"흥업리 울업1길 19-6"],["GS25 흥업LH점","편의점",37.299519,127.922132,"흥업리 남원로 52-1"],["엠에스빌","자취방",37.303257,127.92063,"흥업리 흥업텃둔길 2-2"],["행복스케치","자취방",37.301555,127.924025,"흥업리 울업1길 40"],["좋아회","식당",37.301092,127.919584,"흥업리 남원로 56"],["에나의키친","카페",37.274817,127.904328,"매지리 연세대길 1"],["상원","식당",37.298421,127.922435,"흥업리 자재기길 39"],["명륜진사갈비 원주흥업점","식당",37.301818,127.91985,"흥업리 남원로 64"],["윤이네닭발","술집",37.27933,127.91089,"매지리 세동길 24"],["카페스타","카페",37.283579,127.910815,"매지리 북원로 1491"],["카페드림 한라대학교학생회관점","카페",37.302522,127.908503,"흥업리 한라대길 28"],["컴포즈커피 원주흥업점","카페",37.303072,127.920312,"흥업리 남원로 80"],["맘스터치 원주흥업점","식당",37.30371,127.919855,"흥업리 남원로 85"],["길목","술집",37.30185,127.919941,"흥업리 남원로 64"],["야생사과","술집",37.278151,127.909509,"매지리 세동길 48"],["버번로스터리카페","카페",37.303735,127.920826,"흥업리 흥업텃둔길 5"],["세븐일레븐 원주연대정문점","편의점",37.276901,127.908001,"매지리 북원로 1412-5"],["채반","식당",37.299901,127.919313,"흥업리 남원로 42-1"],["처갓집양념치킨 연세흥업점","식당",37.292161,127.918163,"흥업리 안밤골길 10"],["닻별","카페",37.254143,127.91014,"매지리 매지회촌길 110"],["고모네칼국수","식당",37.279903,127.910906,"매지리 세동길 10"],["서울숯불갈비","식당",37.301796,127.921321,"흥업리 울업2길 11"],["마라화나마라탕","식당",37.279348,127.910877,"매지리 세동길 24"],["세븐일레븐 한라대학교점","편의점",37.30206,127.907609,"흥업리 한라대길 28"],["골목맥주","술집",37.278755,127.909719,"매지리 세동길 10-24"],["CU 원주흥업경동점","편의점",37.301552,127.923416,"흥업리 울업1길 34"],["CU 강릉원주대해솔관점","편의점",37.303375,127.924891,"흥업리 남원로 150"],["카페어웨이크B 연세대학생회관점","카페",37.281137,127.901282,"매지리 연세대길 1"],["보스부리또 연세대점","식당",37.275261,127.907084,"매지리 매남동길 1"],["메지리대추나무집","식당",37.261276,127.903444,"매지리 미촌길 7"],["카페드림 한라대학교 한라관점","카페",37.302848,127.907812,"흥업리 한라대길 28"],["다인빌","자취방",37.297859,127.919649,"흥업리 남원로 20-27"],["세븐일레븐 원주학생복지관점","편의점",37.304774,127.922503,"흥업리 남원로 150"],["모지리불구이","식당",37.279905,127.911064,"매지리 세동길 16"],["밥통술통","식당",37.277933,127.909363,"매지리 세동길 53"],["굽네치킨 원주연세대점","식당",37.275528,127.907438,"매지리 매남동길 3-2"],["미쳐버린파닭 원주연세대점","식당",37.279487,127.910954,"매지리 세동길 22"],["고모네","술집",37.279648,127.910859,"매지리 세동길 10-3"],["가장맛있는치킨 원주흥업점","식당",37.277404,127.908391,"매지리 북원로 1416"],["한솥도시락 원주연대점","식당",37.279304,127.910367,"매지리 세동길 10-12"],["마라순코우마라탕 연세대점","식당",37.278986,127.91037,"매지리 세동길 10-15"],["국물연구소","식당",37.27842,127.910212,"매지리 세동길 39"],["마녀포차","술집",37.280127,127.911003,"매지리 세동길 9"],["뗏마루안동찜닭","식당",37.277351,127.90856,"매지리 북원로 1412-12"],["스텔라떡볶이 연세대미래캠퍼스점","식당",37.27696,127.90251,"매지리 연세대길 1"],["황진이순대국 원주흥업점","식당",37.279819,127.911501,"매지리 세동길 15-1"],["둘로스돈가스","식당",37.277351,127.90856,"매지리 북원로 1412-12"],["푸드코트엘리시온 연세대점","식당",37.27696,127.90251,"매지리 연세대길 1"],["자미당 연세대미래캠퍼스점","카페",37.27696,127.90251,"매지리 연세대길 1"],["카스치킨 원주점","식당",37.27696,127.90251,"매지리 연세대길 1"],["치킨매니아 흥업점","식당",37.27885,127.909821,"매지리 세동길 10-22"],["털보포장마차","술집",37.279948,127.910657,"매지리 세동길 8"],["빽고기","식당",37.278727,127.910642,"매지리 세동길 33"],["카페탭","카페",37.27696,127.90251,"매지리 연세대길 1"],["매지원룸","가게",37.278204,127.909376,"매지리 세동길 10-33"],["청솔원룸","자취방",37.301988,127.923686,"흥업리 울업1길 38"],["원주집 본점","식당",37.302571,127.921152,"흥업리 울업1길 2-1"],["돈먹고돈주고","식당",37.302571,127.921152,"흥업리 울업1길 2"],["반올림학사","자취방",37.301988,127.923686,"흥업리 울업1길 38-2"],["스마트빌 B동","자취방",37.301988,127.923686,"흥업리 울업1길 32-1"],["스마트빌 A동","자취방",37.301988,127.923686,"흥업리 울업1길 32"],["베스트하우스","자취방",37.301988,127.923686,"흥업리 울업1길 31"]];
+// ===== v5 디자인 레이어: v4 기능은 그대로, 화면만 바꿈 =====
+(function(){
+  // ① 첫 화면 배경(남색 + 산 능선 + 점선 길)
+  const wrap=document.querySelector('.wrap'), tabs=wrap&&wrap.querySelector('.tabs');
+  if(wrap&&tabs&&!document.querySelector('.v5-hero')){
+    const h=document.createElement('header'); h.className='v5-hero';
+    h.innerHTML=`<span class="tag">v5 디자인</span><h1>지금 나가면,<br>강의실에 몇 시?</h1>
+      <p>셔틀·시내버스·연세택시·택시·전기자전거·도보를 <b>문 앞에서 건물 입구까지</b> 한 번에 비교해요.</p>
+      <svg viewBox="0 0 1000 96" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 62 L90 40 L170 54 L270 22 L360 48 L460 28 L560 52 L650 24 L750 46 L850 26 L1000 40 L1000 96 L0 96Z" fill="#143D73"/>
+        <path d="M0 78 L140 64 L290 76 L450 62 L620 74 L790 62 L1000 72 L1000 96 L0 96Z" fill="#1F5BA8" fill-opacity=".6"/>
+        <path d="M40 82 C 260 48 420 90 620 58 S 880 30 950 18" fill="none" stroke="#9EC1EC" stroke-width="2.2" stroke-dasharray="4 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <circle cx="40" cy="82" r="5" fill="#fff"/><circle cx="950" cy="18" r="6" fill="#F2A516"/>
+      </svg>
+      <a class="credit" href="https://commons.wikimedia.org/wiki/File:Yonsei_University_Mirae_Campus_02.jpg" target="_blank" rel="noopener">사진: Youngjin · CC BY-SA 4.0</a>`;
+    wrap.insertBefore(h,tabs);
+  }
+  // ② 시각 버튼에도 큰 ▼
+  const tp=document.getElementById('tpBtn');
+  if(tp&&!tp.querySelector('.v5-chev')){const c=document.createElement('span');c.className='v5-chev';c.setAttribute('aria-hidden','true');tp.appendChild(c);}
+})();
+
+// ③④⑤⑧ 한눈에 비교 다시 꾸미기 — v4 renderGlance가 그린 뒤 모양만 바꿈
+let v5Key='', v5Timer=null, v5Tick=null;
+const _v4RenderGlance=renderGlance;
+renderGlance=function(list,cond){
+  _v4RenderGlance(list,cond);
+  const el=document.getElementById('glance'); if(!el||el.hidden) {clearInterval(v5Tick);return;}
+  // 시각 버튼: 글자 ▾ → 큰 동그란 ▼
+  const w=el.querySelector('.gl-when'); if(w){w.innerHTML=esc(whenLabel())+'<span class="v5-chev" aria-hidden="true"></span>';}
+  // 줄 모양: [색 아이콘] [이름 / 막대 / 요약] [큰 분]
+  el.querySelectorAll('.gl-row').forEach(b=>{
+    const M=MODES[b.dataset.m]||{}, name=b.querySelector('.gl-name'), bar=b.querySelector('.gl-bar'), sub=b.querySelector('.gl-sub'), min=b.querySelector('.gl-min');
+    if(!name||b.querySelector('.v5-ic')) return;
+    name.textContent=M.short||M.name||name.textContent;
+    const ic=document.createElement('span'); ic.className='v5-ic'; ic.style.setProperty('--mc',M.c||'var(--accent)'); ic.textContent=M.icon||''; ic.setAttribute('aria-hidden','true');
+    const mid=document.createElement('span'); mid.className='v5-mid'; mid.append(name,bar,sub);
+    b.prepend(ic); b.insertBefore(mid,min);
+  });
+  // ③ 출발까지 남은 시간
+  v5Countdown(el,cond);
+  // ⑧ 출발·도착·시각이 바뀌면 잠깐 뼈대 화면
+  const key=[$('#from').value,$('#to').value,$('#time').value,$('#cond').value,$('#day').value].join('|');
+  if(!el.querySelector('.v5-sk')){
+    const sk=document.createElement('div'); sk.className='v5-sk'; sk.setAttribute('aria-hidden','true');
+    sk.innerHTML='<div class="lab"><span class="spin"></span>7가지 수단 계산 중…</div><div class="skrow"></div><div class="skrow"></div><div class="skrow"></div><div class="skrow"></div>';
+    const head=el.querySelector('.gl-legend')||el.firstChild; head.after(sk);
+  }
+  if(key!==v5Key && v5Key!=='' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    el.classList.add('v5-loading'); clearTimeout(v5Timer); v5Timer=setTimeout(()=>el.classList.remove('v5-loading'),480);
+  }
+  v5Key=key;
+};
+
+function v5Countdown(el,cond){
+  clearInterval(v5Tick);
+  const rows=(window.__glRows||[]).filter(r=>!r.off); if(!rows.length) return;
+  const r=rows.find(x=>x.mode===glanceOpen)||rows[0], M=MODES[r.mode]||{};
+  const box=document.createElement('div'); box.className='v5-cd'; box.setAttribute('role','status');
+  const legend=el.querySelector('.gl-legend'); (legend||el.firstChild).after(box);
+  const draw=()=>{
+    const now=new Date(), nowS=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+    const diff=Math.round(r.leave*60)-nowS;           // 초
+    const what=`${M.short||M.name} · ${hm(r.leave)} 출발 → ${hm(r.arrive)} 도착`;
+    if(diff>3*3600||diff<-120){                         // 지금과 먼 시각을 골랐으면 시계 대신 출발 시각만
+      box.className='v5-cd'; box.innerHTML=`<span class="ti">🕘</span><div><div class="t1">고른 시각 기준</div><div class="t2">${esc(what)}</div></div><span class="num">${hm(r.leave)}</span>`; return false;
+    }
+    if(diff<=0){ box.className='v5-cd now'; box.innerHTML=`<span class="ti">🏃</span><div><div class="t1">지금 나가야 해요</div><div class="t2">${esc(what)}</div></div><span class="num">지금 출발</span>`; return true; }
+    const m=Math.floor(diff/60), s=diff%60;
+    box.className='v5-cd'; box.innerHTML=`<span class="ti">⏳</span><div><div class="t1">출발까지 남은 시간</div><div class="t2">${esc(what)}</div></div><span class="num">${m>=60?Math.floor(m/60)+'시간 '+(m%60)+'분':String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}</span>`;
+    return true;
+  };
+  if(draw()) v5Tick=setInterval(()=>{ if(!box.isConnected){clearInterval(v5Tick);return;} draw(); },1000);
+}
+
+// 줄을 눌러 펼친 수단이 바뀌면 남은 시간도 그 수단 기준으로
+document.addEventListener('click',e=>{
+  if(!e.target.closest?.('#glance .gl-row')) return;
+  setTimeout(()=>{const el=document.getElementById('glance'); el?.querySelector('.v5-cd')?.remove(); if(el&&!el.hidden) v5Countdown(el,$('#cond').value);},0);
+});
+
+// ② 입력 칸의 시각 버튼(#whenFormBtn)에도 큰 ▼
+const _v4UpdateWhenBtn=updateWhenBtn;
+updateWhenBtn=function(){ _v4UpdateWhenBtn(); const b=document.getElementById('whenFormBtn'); if(b) b.innerHTML=esc(whenLabel())+'<span class="v5-chev" aria-hidden="true"></span>'; };
+updateWhenBtn();
+
+// 출발·도착 지도: 첫 화면에서는 접어 두고, 버튼을 누를 때만 펼침
+(function(){
+  const sec=document.querySelector('.location-panel'); if(!sec||sec.querySelector('.v5-maptoggle')) return;
+  const h2=sec.querySelector('h2'), body=document.createElement('div'); body.id='v5MapBody'; body.hidden=true;
+  [...sec.children].filter(x=>x!==h2).forEach(x=>body.appendChild(x)); sec.appendChild(body);
+  const head=document.createElement('div'); head.className='v5-maphead'; sec.insertBefore(head,body); head.appendChild(h2);
+  const b=document.createElement('button'); b.type='button'; b.className='chip v5-maptoggle'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls','v5MapBody'); b.textContent='🗺 지도 보기';
+  head.appendChild(b);
+  b.onclick=()=>{ const open=body.hidden; body.hidden=!open; b.setAttribute('aria-expanded',String(open)); b.textContent=open?'지도 접기':'🗺 지도 보기';
+    if(open) setTimeout(()=>window.dispatchEvent(new Event('resize')),30); };
+})();
+
+// 매지리·흥업리 생활권 장소(카카오맵에서 확인한 가게·자취방 좌표) — 장소 검색에 추가
+(function(){
+  if(typeof V5_POI==='undefined'||!D.poi) return;
+  const has=new Set(D.poi.map(p=>p[0].replace(/\s+/g,'')));
+  // OSM에 같은 곳이 다른 이름으로 있던 것은 카카오맵 이름으로 대체
+  D.poi=D.poi.filter(p=>!['매지청솔아파트'].includes(p[0].replace(/\s+/g,'')));
+  for(const p of V5_POI){ if(!has.has(p[0].replace(/\s+/g,''))) D.poi.push(p); }
+  if(typeof CAT_EMOJI!=='undefined'){ CAT_EMOJI['자취방']='🏠'; }
+})();
+
+// ⑨ 기다리는 동안 '로딩 중'을 눈에 보이게: 상태 문구가 '…중…'이면 스피너 + 진행 막대(퍼센트·n/N이 있으면 실제 진행률)
+(function(){
+  const BUSY=/중…|중\.\.\./;
+  function bar(after){ const b=document.createElement('div'); b.className='v5-prog'; b.hidden=true; b.setAttribute('aria-hidden','true'); b.innerHTML='<i></i>'; after.after(b); return b; }
+  function watch(el,opt={}){
+    if(!el) return;
+    const pb=opt.noBar?null:bar(el);
+    const upd=()=>{
+      const t=el.textContent||'', busy=BUSY.test(t);
+      el.classList.toggle('v5-busy',busy);
+      if(pb){
+        pb.hidden=!busy;
+        let p=null; const m1=t.match(/(\d+)%/), m2=t.match(/(\d+)\s*\/\s*(\d+)/);
+        if(m1) p=+m1[1]; else if(m2&&+m2[2]>0) p=Math.round(+m2[1]/+m2[2]*100);
+        pb.classList.toggle('det',p!=null); if(p!=null) pb.style.setProperty('--p',Math.max(4,Math.min(100,p))+'%');
+      }
+      opt.on&&opt.on(busy,t);
+    };
+    new MutationObserver(upd).observe(el,{childList:true,characterData:true,subtree:true}); upd();
+  }
+  const $$=s=>document.querySelector(s);
+  // 장소 찾기: 검색 중엔 결과 자리에 뼈대 3줄, 경로 계산 중엔 결과 위에 '계산 중' 카드
+  watch($$('#pmStatus'),{on:(busy,t)=>{
+    const st=$$('#pmStatus'), box=st&&st.closest('.modal-box'), res=$$('#pmResults'), btn=$$('#pmForm button');
+    if(btn) btn.classList.toggle('v5-btnbusy',busy&&/찾는 중/.test(t));
+    if(!busy&&res) res.querySelectorAll('.v5-skli').forEach(x=>x.remove());
+    if(busy&&/찾는 중/.test(t)&&res&&!res.children.length) res.innerHTML='<li class="v5-skli"></li><li class="v5-skli"></li><li class="v5-skli"></li>';
+    if(box){
+      box.classList.toggle('v5-wait',busy&&/계산하는 중/.test(t));
+      if(!box.querySelector('.v5-waitcard')){
+        const ov=document.createElement('div'); ov.className='v5-waitcard'; ov.setAttribute('aria-hidden','true');
+        ov.innerHTML='<span class="v5-route"><i></i></span><b>경로를 계산하는 중</b><small>도보 · 자전거 · 차량 길을 찾고 있어요 (보통 2~5초)</small>';
+        box.appendChild(ov);
+      }
+    }
+  }});
+  // 내 위치로 출발: 버튼 안 스피너
+  watch($$('#locationStatus'),{noBar:true,on:busy=>{const b=$$('#locateBtn'); if(b) b.classList.toggle('v5-btnbusy',busy);}});
+  // 시간표 캡처 인식: 단계 문구 + 진행 막대 (글자 n% · 수업 칸 i/N)
+  watch($$('#ocrStatus'));
+  // 출발하기 GPS 대기: 퍼지는 원 표시
+  const nv=()=>{ const s=document.querySelector('#nvBody .nv-status'); if(s&&BUSY.test(s.textContent)&&!s.classList.contains('v5-busy')) s.classList.add('v5-busy','v5-gps'); };
+  new MutationObserver(nv).observe(document.body,{childList:true,subtree:true});
+})();
+
+// ⑩ 캠퍼스 근처에 직접 추가한 장소(청년포차·청솔아파트 등)도 건물처럼 걷기·뛰기·자전거·연세택시·일반 택시를 비교
+//    (v4까지는 건물 사이 이동시간 표에 없는 곳이라 '직선거리 ×1.3 걷기'만 나왔음)
+(function(){
+  if(typeof buildPlace!=='function'||!D.campusMatrix||typeof MI==='undefined') return;
+  const NAMES=D.campusMatrix.names;
+  const ptOf=n=>n.startsWith('🚲')?D.bikeStations[n.slice(2)]:point(D.buildings[n]);
+  async function mxdFor(lat,lon){
+    const pts=NAMES.map(ptOf);
+    const [f,b,c]=await Promise.all(['foot','bike','car'].map(p=>osrmTable(p,[lat,lon],pts)));
+    const o=r=>Object.fromEntries(NAMES.map((n,i)=>[n,r.dur[i]]));
+    return {est:f.est||b.est||c.est,foot:o(f),bike:o(b),car:o(c),carDist:Object.fromEntries(NAMES.map((n,i)=>[n,c.dist[i]]))};
+  }
+  // 새로 추가하는 장소: 캠퍼스 쪽이면 건물 21곳(대여소 포함)까지 도보·자전거·차량 시간을 같이 계산
+  const _bp=buildPlace;
+  buildPlace=async function(name,lat,lon){
+    const p=await _bp(name,lat,lon);
+    if(p&&p.kind==='campus'){ try{ p.data.mxd=await mxdFor(lat,lon); MI[p.key]=-1; }catch(e){} }
+    return p;
+  };
+  const cus=k=>{const v=D.buildings[k]; return v&&v.custom&&v.mxd?v:null;};
+  const posOf=k=>k==='HOME'?homeLL():point(D.buildings[k]);
+  const _mx=mx;
+  mx=function(profile,a,b,what='dur'){
+    if(a===b) return 0;
+    const A=cus(a),B=cus(b);
+    if(!A&&!B) return _mx(profile,a,b,what);
+    if((A&&B)||a==='HOME'||b==='HOME'){ const d=distanceMetres(posOf(a),posOf(b))*1.3; return what==='dist'?d:d/SPEED[profile]; }
+    const X=A||B, o=A?b:a;
+    return what==='dist'?X.mxd.carDist[o]:X.mxd[profile][o];
+  };
+  // 이미 저장돼 있던 장소: 표가 있으면 바로 등록, 없으면 한 번 계산해 저장
+  const todo=[];
+  for(const [k,v] of Object.entries(D.buildings)){ if(!v.custom) continue; if(v.mxd) MI[k]=-1; if(!v.mxd||v.mxd.est) todo.push([k,v]); }
+  (async()=>{
+    for(const [k,v] of todo){
+      try{ v.mxd=await mxdFor(v.lat,v.lon); MI[k]=-1; lsSet(CKEY,customPlaces);
+        if([$('#from').value,$('#to').value].includes('b:'+k)) $('#from').dispatchEvent(new Event('change',{bubbles:true}));
+      }catch(e){}
+    }
+  })();
+})();
+// 내 위치(GPS)가 캠퍼스 건물·추가한 장소 바로 옆(250m 안)이면 그곳에서 출발하는 것으로 보고 모든 수단 비교
+function v5GpsNear(gps,k){ const v=D.buildings[k]; return !!(gps&&v&&distanceMetres(gps,point(v))<=250); }
+
+// ⑪ 휴대폰: 탭 3개를 화면 아래 고정 막대로 (아이콘 위 · 이름 아래). 넓은 화면은 그대로.
+(function(){
+  const tabs=document.querySelector('.tabs'); if(!tabs) return;
+  const short={'route':'경로 비교','tt':'내 시간표'};
+  tabs.querySelectorAll('.tab').forEach(b=>{
+    if(b.querySelector('.tic')) return;
+    const t=b.textContent.trim(), m=t.match(/^(\S+)\s+(.*)$/); if(!m) return;
+    b.innerHTML=`<span class="tic" aria-hidden="true">${m[1]}</span><span class="tlb"><span class="tlong">${m[2]}</span><span class="tshort">${short[b.dataset.tab]||m[2]}</span></span>`;
+  });
+  tabs.classList.add('v5-bnav');
+  tabs.addEventListener('click',()=>{ if(matchMedia('(max-width:640px)').matches) scrollTo({top:0,behavior:'smooth'}); });
+})();
+
 </script>
 </body>
 </html>
