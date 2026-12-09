@@ -2983,7 +2983,7 @@ navPaint=function(s){
   const act=el.querySelector('.nv-act');
   if(!s.arrived||timerEnd){
     if(act&&NAV.on) act.insertAdjacentHTML('afterbegin',`<button type="button" class="btn ghost" data-nav-arrive>🏁 ${timerEnd?'지금 도착했어요':'도착했어요'}</button>`);
-    if(timerEnd){ const big=el.querySelector('.nv-big'); if(big) big.innerHTML='<small>예상 시간이 다 됐어요</small> 도착하면 🏁'; }
+    if(timerEnd){ const big=el.querySelector('.nv-big'); if(big) big.innerHTML='<small>예상 시간이 다 됐어요</small> 도착했나요?'; }
     return;
   }
   if(walkTripInfo()) return; // 건물→건물 걷기는 기존 '내 걸음 기록' 질문이 시간까지 보여 줌
