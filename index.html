@@ -632,6 +632,34 @@ body{line-height:1.6;-webkit-font-smoothing:antialiased}
   body:has(#tab-rec:not([hidden])) .v5-hero{display:none}
   #tab-rec .rec-intro{display:none}
 }
+/* 내 시간표 막대그래프 */
+#ttMap[hidden]{display:none!important}
+.tg-map{margin-top:14px}
+.tg-row{display:grid;grid-template-columns:38px minmax(0,1fr) 76px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.tg-row:last-child{border-bottom:0}
+.tg-ic{width:38px;height:38px;border-radius:11px;background:#e6eefa;display:grid;place-items:center;font-size:20px}
+.tg-main b{font-size:14.5px}
+.tg-main small{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+.tg-main .tg-warn{color:#9a3c17}
+.tg-best{font-size:11px;font-weight:700;background:var(--v5-amber,#f5a524);color:#3b2600;border-radius:999px;padding:1px 7px;margin-left:6px}
+.tg-track{position:relative;height:12px;border-radius:6px;background:#dbe4f0;margin:5px 0 4px}
+.tg-track .bar{height:12px!important;margin:0!important;border-radius:6px;overflow:hidden;display:flex}
+.tg-track .bar i{height:100%}
+.tg-track u{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed #c2261d}
+.tg-big{text-align:right}
+.tg-big strong{display:block;font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tg-big em{font-style:normal;font-size:13px}
+.tg-big small{font-size:12.5px;font-weight:700;color:#23703a}
+.tg-row.late .tg-big strong,.tg-row.late .tg-big small{color:#b3261e}
+.tg-row.off{opacity:.6}
+.tg-cap{font-size:12.5px;color:#b3261e;display:flex;align-items:center;gap:7px;margin:2px 0}
+.tg-cap u{display:inline-block;height:14px;border-left:2px dashed #c2261d}
+#ttSummary{margin:14px 0 8px;font-size:15px;font-weight:500}
+.tg-sum{font-size:15px;line-height:1.4}
+.tg-go{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px;margin-top:3px}
+.tg-go em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.tg-go span{white-space:nowrap}
+#ttPlan>.class-card.home:first-child{display:none}
 
 </style>
 </head>
@@ -3364,6 +3392,44 @@ renderTrips();
 // 내 기록: 설명을 한 줄로 줄여 시작 버튼까지 첫 화면에 보이게
 (function(){ const d=document.querySelector('#calib>p.d'); if(!d) return; d.classList.add('rec-how');
   d.innerHTML='출발할 때 누르고 도착해서 한 번 더 누르면, <b>내 속도</b>로 모든 도보 시간을 맞춰 줘요.'; })();
+
+// 내 시간표: 한눈에 비교를 막대그래프로(쉬는 시간은 기준선 표시), 지도는 접어 둠(12/19)
+(function(){
+  // segBar는 경로 비교 쪽에 같은 이름이 있어 여기서는 쓰지 않음
+  const bar=(m,scale)=>`<div class="bar" style="width:${Math.max(6,m.min/scale*100)}%">`+m.segs.filter(x=>x[1]>0).map(x=>`<i style="width:${x[1]/m.min*100}%;background:${x[0]==='ride'?CM[m.k].c:SEG[x[0]][1]}"></i>`).join('')+'</div>';
+  let firstLeg=null;
+  const _lg=legHTML;
+  legHTML=function(L){
+    const r=_lg(L); if(L.type==='first') firstLeg={L,ms:r.ms};
+    if(TT.view!=='cmp'){ const m=r.ms.find(x=>x.k===TT.view); return m?{...r,html:r.html.replace(/(?:<i style="width:NaN%[^>]*><\/i>)+/,()=>bar(m,m.min))}:r; }
+    const head=(r.html.match(/<div class="leg-h">[\s\S]*?<\/div>/)||[''])[0], ms=[...r.ms].sort((x,y)=>!!x.offReason-!!y.offReason||x.min-y.min);
+    const max=Math.max(...ms.filter(m=>!m.offReason).map(m=>m.min)), line=L.type==='between'&&L.brk>0&&L.brk<=max*1.6?L.brk:0, scale=Math.max(max,line*1.04);
+    const rows=ms.map((m,i)=>{
+      const M=CM[m.k], T=r.timing(m), late=L.type==='between'&&!T.ok;
+      if(m.offReason) return `<div class="tg-row off"><span class="tg-ic">${M.i}</span><div class="tg-main"><b>${M.n}</b><small>${m.offReason}</small></div></div>`;
+      const big=L.type==='between'?`${m.min}<em>분</em>`:hm(L.type==='first'?L.t-m.min:L.t+m.min);
+      const sub=L.type==='first'?'출발':L.type==='home'?'도착':late?`${m.min-L.brk}분 늦음`:`여유 ${L.brk-m.min}분`;
+      const info=[L.type==='between'?'':m.min+'분',won(m.cost),m.note||''].filter(Boolean).join(' · ');
+      return `<div class="tg-row${late?' late':''}"><span class="tg-ic">${M.i}</span><div class="tg-main"><b>${M.n}</b>${i===0?'<span class="tg-best">가장 빠름</span>':''}`+
+        `<div class="tg-track">${bar(m,scale)}${line?`<u style="left:${line/scale*100}%"></u>`:''}</div><small>${info}</small>${m.warn?`<small class="tg-warn">${m.warn}</small>`:''}</div>`+
+        `<div class="tg-big"><strong>${big}</strong><small>${sub}</small></div></div>`; }).join('');
+    const cap=line?`<div class="tg-cap"><u></u>쉬는 시간 ${L.brk}분 · 선을 넘으면 늦어요</div>`:'';
+    return {...r,html:`<div class="leg tg">${head}${cap}${rows}</div>`};
+  };
+  // 요일을 누르면 나오는 긴 문장 대신: 첫 수업 한 줄 + 수단별 나갈 시각
+  const _rt=renderTT;
+  renderTT=function(){
+    firstLeg=null; const out=_rt.apply(this,arguments); if(!firstLeg) return out;
+    const {L,ms}=firstLeg, c=L.cls, ok=ms.filter(m=>!m.offReason&&(TT.view==='cmp'?['walk','bike','ytaxi','run'].includes(m.k):m.k===TT.view)).sort((a,b)=>b.min-a.min);
+    document.querySelector('#ttSummary').innerHTML=`<div class="tg-sum"><b>${hm(c.s)} ${esc(c.name)}</b> · ${esc(c.b)}</div><div class="tg-go"><em>나갈 시각</em>${ok.map(m=>`<span title="${CM[m.k].n}">${CM[m.k].i} <b>${hm(L.t-m.min)}</b></span>`).join('')}</div>`;
+    return out;
+  };
+  const box=document.querySelector('#ttMap'); if(!box) return;
+  const b=document.createElement('button'); b.type='button'; b.className='chip tg-map'; b.setAttribute('aria-controls','ttMap'); b.setAttribute('aria-expanded','false'); b.textContent='🗺 이동 지도 보기';
+  box.before(b); box.hidden=true;
+  b.onclick=()=>{ box.hidden=!box.hidden; b.setAttribute('aria-expanded',String(!box.hidden)); b.textContent=box.hidden?'🗺 이동 지도 보기':'지도 접기';
+    if(!box.hidden) setTimeout(()=>{ if(!ttMap) mountTTMap(); else ttMap.invalidateSize(); drawTTMap(); },30); };
+})();
 
 </script>
 </body>
