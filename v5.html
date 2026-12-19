@@ -562,6 +562,66 @@ body{line-height:1.6;-webkit-font-smoothing:antialiased}
 .v5-ttlab{margin:12px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.v5-ttbtn .v5-chev{transition:none}}
 
+/* 올린 시간표 사진: 작은 미리보기 → 누르면 크게 */
+.v5-ocrbar{display:flex;align-items:center;gap:10px}
+.v5-ocrbar>div{min-width:0;flex:1}
+.v5-ocrbar p{margin:8px 0}
+.v5-ocrbar p:empty,.v5-ocrbar p[hidden]{display:none}
+.v5-thumb{flex:none;width:40px;height:48px;padding:0;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);cursor:zoom-in}
+.v5-thumb[hidden]{display:none}
+.v5-thumb:hover{border-color:var(--v5-blue)}
+.v5-thumb .tt-img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:top;border:0;border-radius:0;margin:0}
+.v5-imgdlg{border:0;border-radius:16px;padding:12px;background:var(--panel);max-width:min(94vw,620px);max-height:92vh;overflow:auto}
+.v5-imgdlg::backdrop{background:rgba(6,18,38,.6)}
+.v5-imgdlg img{display:block;max-width:100%;margin-top:10px;border-radius:8px}
+
+/* 인식 결과 창: 휴대폰에서는 화면 전체, 컴퓨터에서는 가운데 창 */
+.v5-sheet{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(540px,94vw);max-height:min(760px,90vh);border-radius:20px;overflow:hidden}
+.v5-sheet[open]{display:flex;flex-direction:column}
+.v5-sheet::backdrop{background:rgba(6,18,38,.55)}
+.sh-h{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line);flex:none}
+.sh-h>div{flex:1;min-width:0}
+.sh-h h2{margin:0;font-size:18px}
+.sh-h p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.4}
+.sh-pic{flex:none;width:36px;height:42px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);cursor:zoom-in}
+.sh-pic img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.sh-pic[hidden]{display:none}
+.sh-x{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--v5-blue-l);color:var(--accent);font-size:16px;cursor:pointer}
+.sh-b{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px}
+.sh-i{border-bottom:1px solid var(--line)}.sh-i:last-child{border-bottom:0}
+.sh-r{display:flex;align-items:center;gap:8px}
+.sh-r>input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--v5-blue)}
+.sh-n{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:inherit;text-align:left;padding:7px 0;min-height:50px;cursor:pointer}
+.sh-n>span:first-child{flex:1;min-width:0}
+.sh-n b,.v5-c b{display:block;font-size:14.5px;font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-n small,.v5-c small{display:block;font-size:12.5px;color:var(--muted);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-n em,.v5-ttbtn em{font-style:normal;font-weight:600;color:#9a5200}
+.sh-n .v5-chev{width:26px;height:26px;transition:transform .18s}.sh-n[aria-expanded="true"] .v5-chev{transform:rotate(180deg)}
+.sh-i.off .sh-n{opacity:.45}
+.sh-e{padding:2px 0 12px 30px;display:grid;gap:8px}
+.sh-e label{font-size:12.5px;font-weight:500;margin:0;min-width:0}
+.sh-e input:not([type=checkbox]),.sh-e select{width:100%;min-width:0;padding:8px 10px;font-size:16px;margin-top:2px}
+.sh-e .hint{margin:0;font-size:12px}
+.sh-t{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sh-d{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sh-d label{position:relative;cursor:pointer}
+.sh-d input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sh-d span{display:block;text-align:center;padding:7px 0;border:1.5px solid var(--line);border-radius:10px;font-size:14px}
+.sh-d input:checked+span{background:var(--v5-blue);border-color:var(--v5-blue);color:#fff;font-weight:600}
+.sh-d input:focus-visible+span{outline:2px solid var(--v5-amber);outline-offset:2px}
+.sh-f{flex:none;display:flex;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sh-f .btn{margin:0;min-height:48px}.sh-f [data-add]{flex:1}.sh-f .btn:disabled{opacity:.5}
+@media (max-width:640px){.v5-sheet{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0}}
+/* 등록한 수업 */
+.v5-c{display:grid;grid-template-columns:minmax(0,1fr) 108px 32px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.v5-c:last-child{border-bottom:0}
+.v5-c select{padding:6px;font-size:13px;min-width:0;width:100%}
+.v5-c button{border:0;background:transparent;color:var(--warn);font-size:15px;height:36px;cursor:pointer}
+#ttTable[hidden]{display:none}
+:root[data-theme="dark"] .sh-n em,:root[data-theme="dark"] .v5-ttbtn em{color:#f3c46c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sh-n em,:root:not([data-theme="light"]) .v5-ttbtn em{color:#f3c46c}}
+.sh-w{display:block;font-style:normal;font-size:12px;line-height:1.4}.sh-w:empty{display:none}
+.sh-i:has(.sh-w:not(:empty)) .sh-r{border-left:3px solid var(--v5-amber);padding-left:7px;margin-left:-10px}
+
 </style>
 </head>
 <body>
@@ -1973,7 +2033,7 @@ async function recognizeWithTesseract(file){
   lab.width=lw*5+40; lab.height=lh*5+40; const lx=lab.getContext('2d'); lx.fillStyle='#fff'; lx.fillRect(0,0,lab.width,lab.height); lx.drawImage(cv,0,y0,lw,lh,20,20,lw*5,lh*5);
   await worker.setParameters({tessedit_pageseg_mode:'7'});
   const lbText=(await worker.recognize(lab)).data.text; window.__lbText=lbText;
-  const per=labelLooksPeriod(cv,g), lb0=parseLabel(lbText), lb=per?{h:lb0?.period?lb0.h:9,period:true}:(lb0||{h:9,period:false}), fh=lb.h, cut=lb.period?10:0;
+  const per=labelLooksPeriod(cv,g), lb0=parseLabel(lbText), lb=per?{h:lb0?.period?lb0.h:9,period:true}:(lb0||{h:9,period:false}), vh=await voteFirstHour(worker,cv,g,lb.period).catch(()=>null), fh=vh||lb.h, cut=lb.period?10:0;
   await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''});
   const found=[];
   const ROOMCH='청창정백미컨학본대강당원주B0123456789() ';
@@ -3019,6 +3079,108 @@ function v5Vacation(){ const d=(typeof WST!=='undefined'&&WST.date)||midnight(ne
   };
 })();
 
+// ===== 시간표 캡처 인식 보강 (12/19) =====
+// 선 색을 정해 두지 않고, 배경색 사이에서 '같은 간격으로 반복되는 가는 선'을 찾음 → 압축된 사진·색 배경·회색 테마·꽉 찬 시간표도 읽음
+(function(){
+  const _detect=detectGrid, _blocks=gridBlocks;
+  const px=cv=>cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+  // 많이 쓰인 색 세 가지(배경 후보)
+  function bgColors(d){
+    const m=new Map(); for(let i=0;i<d.length;i+=4*11){const k=(d[i]>>3)<<10|(d[i+1]>>3)<<5|(d[i+2]>>3); const v=m.get(k)||[0,0,0,0]; v[0]++;v[1]+=d[i];v[2]+=d[i+1];v[3]+=d[i+2]; m.set(k,v);}
+    return [...m.values()].sort((a,b)=>b[0]-a[0]).slice(0,3).map(v=>[v[1]/v[0],v[2]/v[0],v[3]/v[0]]);
+  }
+  // 한 줄(세로 또는 가로)이 양옆 배경보다 얼마나 진한지. 구간으로 나눠 재므로 글자·잡음은 걸러짐
+  function ridge(d,W,H,bg,vertical,lim){
+    const N=vertical?W:H, M=vertical?H:lim, K=Math.max(3,Math.round(W/260)), SEG=48, L=(i)=>d[i]*.299+d[i+1]*.587+d[i+2]*.114;
+    const near=i=>Math.abs(d[i]-bg[0])<13&&Math.abs(d[i+1]-bg[1])<13&&Math.abs(d[i+2]-bg[2])<13, sg=(bg[0]*.299+bg[1]*.587+bg[2]*.114)<110?-1:1;
+    const at=(a,b)=>vertical?(b*W+a)*4:(a*W+b)*4, out=new Float32Array(N), step=vertical?2:1;
+    for(let a=K;a<N-K;a++){ const s=new Float32Array(SEG),n=new Uint16Array(SEG);
+      for(let b=0;b<M;b+=step){ const p=at(a-K,b),q=at(a+K,b); if(!near(p)||!near(q)) continue; const z=Math.min(SEG-1,(b*SEG/M)|0), v=sg*((L(p)+L(q))/2-L(at(a,b))); s[z]+=Math.max(-30,Math.min(30,v)); n[z]++; }
+      const seg=[]; for(let z=0;z<SEG;z++) if(n[z]>=6) seg.push(s[z]/n[z]);
+      if(seg.length) {seg.sort((x,y)=>y-x); out[a]=seg[Math.floor(seg.length*(vertical?.38:.45))];} }
+    return out;
+  }
+  function peaks(r){ const s=[...r].map(Math.abs).sort((a,b)=>a-b), th=Math.max(1.1,s[Math.floor(s.length*.7)]*4), out=[];
+    for(let i=1;i<r.length-1;i++) if(r[i]>th){let j=i,b=i; while(j+1<r.length&&r[j+1]>th){j++; if(r[j]>r[b]) b=j;} if(j-i<=Math.max(8,r.length*.01)) out.push(b); i=j;} return out; }
+  // 같은 간격으로 이어지는 줄 묶음 찾기
+  function comb(ps,lo,hi,maxN){
+    let best=null; const uniq=new Set();
+    for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++) for(let k=1;k<=6;k++){ const g=(ps[j]-ps[i])/k; if(g<lo||g>hi) continue; const key=i+'/'+Math.round(g*4); if(uniq.has(key)) continue; uniq.add(key);
+      const tol=Math.max(2.5,g*.022), hit=new Map(); for(const p of ps){const t=Math.round((p-ps[i])/g); if(Math.abs(p-ps[i]-t*g)<=tol) hit.set(t,p);}
+      // 가장 잘 이어지는 구간
+      const ts=[...hit.keys()].sort((a,b)=>a-b); for(let a=0;a<ts.length;a++){ let sc=1; for(let b=a+1;b<ts.length;b++){ sc+=1-1.2*(ts[b]-ts[b-1]-1); if(ts[b]-ts[a]>maxN) break; if(!best||sc>best.sc+1e-6){const u=ts.slice(a,b+1), f=lsFit(u,u.map(t=>hit.get(t))); best={sc,g:f.a,at:t=>f.b+f.a*t,a:ts[a],b:ts[b]};} } } }
+    return best;
+  }
+  function tryGrid(cv,d,bg){
+    const W=cv.width,H=cv.height, xp=peaks(ridge(d,W,H,bg,true)), cx=comb(xp,W*.09,W*.3,7); if(!cx||cx.sc<2.6) return null;
+    const xs=[]; for(let t=cx.a;t<=cx.b;t++) xs.push(cx.at(t));
+    const cw=cx.g; if(W-xs.at(-1)>cw*.75&&W-xs.at(-1)<cw*1.3&&xs.length<=7) xs.push(Math.min(W-1,xs.at(-1)+cw));
+    const cols=xs.slice(1).map((x,i)=>[Math.round(xs[i]),Math.round(x)]); if(cols.length<3||cols.length>7) return null;
+    const gx0=cols[0][0], gx1=cols.at(-1)[1], yp=peaks(ridge(d,W,H,bg,false,gx1)), cy=comb(yp,Math.max(16,H*.018),H*.26,18); if(!cy||cy.sc<2.6) return null;
+    const rowH=cy.g, near=(x,y)=>{const i=(y*W+x)*4; return Math.abs(d[i]-bg[0])<40&&Math.abs(d[i+1]-bg[1])<40&&Math.abs(d[i+2]-bg[2])<40;};
+    // 왼쪽 눈금에 글자가 있는 첫 줄부터 시간표 (요일 줄은 왼쪽이 비어 있음)
+    const ink=y0=>{let n=0; for(let y=Math.max(0,Math.round(y0+rowH*.06));y<Math.min(H,y0+rowH*.94);y++) for(let x=2;x<gx0-3;x++) if(!near(x,y)) n++; return n>12;};
+    let a=cy.a; while(a<cy.b-1&&gx0>12&&!ink(cy.at(a))) a++; if(a>=cy.b-1) a=cy.a;
+    return {cols,cw,rowH,firstY:Math.round(cy.at(a)),lastY:Math.round(cy.at(cy.b)),gx0,gx1,bg,sc:cx.sc+cy.sc,v5:true};
+  }
+  window.__oldOcr={detect:_detect,blocks:_blocks};
+  detectGrid=function(cv){
+    let best=null; try{ const d=px(cv); for(const bg of bgColors(d)){ const g=tryGrid(cv,d,bg); if(g&&(!best||g.sc>best.sc+1)) best=g; } }catch(e){console.warn(e);}
+    return best||_detect(cv);
+  };
+  // 요일 칸을 위에서 아래로 훑어 배경색이 아닌 구간 = 수업 칸 (색이 옅거나 회색이어도, 압축 잡음이 있어도 됨)
+  gridBlocks=function(cv,g){
+    if(!g.v5) return _blocks(cv,g);
+    const W=cv.width,H=cv.height,d=px(cv),out=[], yEnd=Math.min(H-1,Math.round(g.lastY+g.rowH*1.05)), y0=Math.max(0,Math.round(g.firstY-g.rowH*.3));
+    const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1];};
+    g.cols.slice(0,5).forEach((c,di)=>{
+      const w=c[1]-c[0], xa=Math.round(c[0]+w*.1), xb=Math.round(c[1]-w*.1), rows=[];
+      for(let y=y0;y<=yEnd;y++){ const R=[],G=[],B=[]; let n=0,nb=0; for(let x=xa;x<xb;x+=2){const i=(y*W+x)*4; R.push(d[i]);G.push(d[i+1]);B.push(d[i+2]); n++;
+          const dr=d[i]-g.bg[0],dg=d[i+1]-g.bg[1],db=d[i+2]-g.bg[2], mx=Math.max(Math.abs(dr),Math.abs(dg),Math.abs(db)), ch=Math.max(dr,dg,db)-Math.min(dr,dg,db); if(mx<(ch>=5?7:10)) nb++;}
+        rows.push({on:nb<n*.82,c:[med(R),med(G),med(B)]}); }
+      // 칸의 색이 그 줄에 30% 이상 남아 있으면 같은 칸 (글자 줄·압축 잡음에도 끊기지 않음). 줄 전체가 잠깐 다른 색이면 칸 사이 선
+      const thin=Math.max(5,g.rowH*.07), keep=(i,col)=>{const y=i+y0; let k=0,n=0; for(let x=xa;x<xb;x+=2){const q=(y*W+x)*4; n++; if(Math.abs(d[q]-col[0])+Math.abs(d[q+1]-col[1])+Math.abs(d[q+2]-col[2])<=34) k++;} return k/n;};
+      const bigs=[]; let cur=null; const end=b=>{ if(cur&&b-cur.a+1>=thin) bigs.push({a:cur.a,b,c:cur.c}); cur=null; };
+      for(let i=0;i<rows.length;i++){
+        if(!cur){ if(rows[i].on) cur={a:i,c:rows[Math.min(rows.length-1,i+2)].c}; continue; }
+        if(rows[i].on&&keep(i,cur.c)>=.3) continue;
+        let j=i, none=0; while(j<rows.length&&j-i<5&&!(rows[j].on&&keep(j,cur.c)>=.3)){ if(keep(j,cur.c)<.08) none++; j++; }
+        if(j-i<5&&j<rows.length&&!(none>=1&&none===j-i&&i-cur.a>=thin)){ i=j; continue; }
+        end(i-1); i--; if(!rows[i+1].on) i++;
+      }
+      end(rows.length-1);
+      // 첫 글자 줄이 떨어져 나갔으면 위·아래 칸에 다시 붙임
+      bigs.forEach((r,i)=>{ const lim=i?bigs[i-1].b:-1; while(r.a-1>lim&&rows[r.a-1].on) r.a--; });
+      bigs.forEach((r,i)=>{ const lim=i<bigs.length-1?bigs[i+1].a:rows.length; while(r.b+1<lim&&rows[r.b+1].on) r.b++; });
+      for(const r of bigs){ const b={x0:c[0],x1:c[1],y0:r.a+y0,y1:r.b+1+y0,rgb:r.c,di}; if(b.y1-b.y0>g.rowH*.35) out.push(b); }
+    });
+    return out;
+  };
+})();
+// 왼쪽 눈금을 줄마다 읽어 다수결로 첫 줄 시각을 정함 (숫자 하나를 잘못 읽어도 시간표 전체가 밀리지 않게)
+async function voteFirstHour(worker,cv,g,per){
+  const got=[], n=Math.min(14,Math.round((g.lastY-g.firstY)/g.rowH)); if(g.gx0<14||n<2) return null;
+  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:per?'':'0123456789'});
+  for(let r=0;r<n;r++){ const y=Math.round(g.firstY+r*g.rowH+g.rowH*.04), h=Math.round(g.rowH*(per?.92:.6)), k=Math.max(2,Math.min(6,150/h)), c=document.createElement('canvas'), w=g.gx0-4; if(y+h>cv.height) break;
+    c.width=Math.round(w*k)+60; c.height=Math.round(h*k)+40; const x=c.getContext('2d'); x.fillStyle=`rgb(${(g.bg||[255,255,255]).map(Math.round)})`; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(cv,1,y,w,h,30,20,w*k,h*k);
+    const t=(await worker.recognize(c)).data.text.replace(/\s/g,''), m=t.match(/\d{1,2}/); if(m) got.push([r,+m[0]]); }
+  window.__labels=got; let best=null;
+  for(let F=6;F<=14;F++){ const s=got.filter(([r,v])=>per?F+r-8===v:(F+r===v||((F+r-1)%12)+1===v)).length; if(!best||s>best.s) best={F,s,tie:false}; else if(s===best.s) best.tie=true; }
+  return best&&best.s>=2&&!best.tie?best.F:null;
+}
+// 끝나는 시각: 50분 수업 기준으로 :50 근처는 :50으로 맞춤 (몇 픽셀 차이로 :55가 되던 것 방지)
+const _snapEnd=snapEnd; snapEnd=function(m){ const r=((m%60)+60)%60; return r>46&&r<55?Math.round(m-r+50):_snapEnd(m); };
+// 글자 인식 도구는 한 번만 켜서 계속 씀 (두 번째 사진부터 새로 켜다 멈추는 일 방지)
+const _makeWorker=makeWorker; let v5Worker=null;
+makeWorker=async function(){
+  if(!v5Worker){ v5Worker=_makeWorker().then(w=>{ w.terminate=async()=>{}; return w; }); v5Worker.catch(()=>{v5Worker=null;}); }
+  const w=await v5Worker; await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''}); return w;
+};
+// 원본이 크고 선명하면 정(정의관)·청(청송관) 헷갈림 표시는 빼고, 작거나 흐린 사진일 때만 확인을 부탁함
+let v5Clear=false; const _fileToCanvas=fileToCanvas, _finishFound=finishFound;
+fileToCanvas=async function(f){ const b=await createImageBitmap(f); v5Clear=b.width>=900; b.close?.(); const cv=await _fileToCanvas(f); const g=detectGrid(cv); if(!g||g.rowH<90) v5Clear=false; return cv; };
+finishFound=function(found,label){ if(v5Clear) found.forEach(r=>{r.amb=false;}); return _finishFound(found,label); };
+
 // ⑪ 휴대폰: 탭 3개를 화면 아래 고정 막대로 (아이콘 위 · 이름 아래). 넓은 화면은 그대로.
 (function(){
   const tabs=document.querySelector('.tabs'); if(!tabs) return;
@@ -3107,6 +3269,81 @@ renderTrips();
   box.append(lab('한 과목씩 넣기'),form,lab('여러 과목 한 번에 붙여넣기'),paste);
   row.after(b,box);
   b.onclick=()=>{const open=box.hidden; box.hidden=!open; b.setAttribute('aria-expanded',String(open));};
+})();
+
+// 올린 시간표 사진: 크게 깔지 않고 안내 글 왼쪽에 작은 미리보기로. 누르면 크게 보기
+(function(){
+  const img=document.getElementById('ttPreview'), box=document.getElementById('ocrBox'), st=document.getElementById('ocrStatus'), hint=document.getElementById('ttImgHint');
+  if(!img||!box||!st||!hint) return;
+  const bar=document.createElement('div'); bar.className='v5-ocrbar'; hint.before(bar);
+  const th=document.createElement('button'); th.type='button'; th.className='v5-thumb'; th.hidden=true; th.setAttribute('aria-label','올린 시간표 사진 크게 보기'); th.append(img);
+  const tx=document.createElement('div'); tx.append(hint,st); bar.append(th,tx);
+  const dlg=document.createElement('dialog'); dlg.className='v5-imgdlg'; dlg.setAttribute('aria-label','올린 시간표 사진'); dlg.innerHTML='<button type="button" class="btn ghost">닫기</button><img alt="올린 시간표 이미지와 인식한 수업 칸">'; document.body.append(dlg);
+  const sync=()=>{ th.hidden=img.hidden; st.hidden=box.hidden; };
+  new MutationObserver(sync).observe(img,{attributes:true,attributeFilter:['hidden']}); new MutationObserver(sync).observe(box,{attributes:true,attributeFilter:['hidden']}); sync();
+  th.onclick=()=>{ dlg.querySelector('img').src=img.src; dlg.showModal(); };
+  dlg.onclick=()=>dlg.close();
+  const clr=document.getElementById('ttClear'); if(clr) clr.addEventListener('click',()=>{ if(!TT.courses.length){ img.hidden=true; img.removeAttribute('src'); hint.textContent=''; st.textContent=''; ocrResult=[]; document.getElementById('ocrReview').innerHTML=''; box.hidden=true; } });
+})();
+
+// 인식 결과: 긴 표 대신 화면 하나짜리 창. 과목은 한 줄씩, 누르면 고치기, 추가 버튼은 늘 아래에 고정
+(function(){
+  const dlg=document.createElement('dialog'); dlg.className='v5-sheet'; dlg.setAttribute('aria-labelledby','v5ShT');
+  dlg.innerHTML='<div class="sh-h"><div><h2 id="v5ShT"></h2><p id="v5ShMsg" role="status"></p></div><button type="button" class="sh-pic" aria-label="올린 시간표 사진 크게 보기"><img alt=""></button><button type="button" class="sh-x" aria-label="닫기">✕</button></div><div class="sh-b"></div><div class="sh-f"><button type="button" class="btn ghost" data-x>닫기</button><button type="button" class="btn" data-add></button></div>';
+  document.body.append(dlg); const $d=s=>dlg.querySelector(s); let open=-1;
+  const when=r=>`${r.days.join('·')||'요일 없음'} ${mm2t(r.s)}–${mm2t(r.e)}`;
+  // 사람이 꼭 봐야 하는 점: 과목명·건물을 못 읽음, 요일 없음, 시간이 어색함, 다른 과목과 겹침, 정·청 헷갈림
+  const why=r=>{ const w=[]; if(!r.name||/확인 필요/.test(r.name)||r.name.replace(/[^가-힣A-Za-z]/g,'').length<2) w.push('과목명'); if(!r.days.length) w.push('요일');
+    if(r.e<=r.s||r.e-r.s<40||r.e-r.s>300||r.s<480||ocrResult.some(o=>o!==r&&o.on&&r.on&&o.days.some(d=>r.days.includes(d))&&o.s<r.e&&r.s<o.e)) w.push('시간'); if(!r.b) w.push('건물'); else if(r.amb) w.push('정의관·청송관'); return w; };
+  const sub=r=>`${esc(when(r))} · ${r.b?esc(r.b):'건물 모름'}`, flag=r=>{const w=why(r); return w.length?`<em>확인 필요: ${w.join(', ')}</em>`:'';};
+  let order=[];
+  const count=()=>{ const n=ocrResult.filter(r=>r.on&&r.days.length&&r.name).length; $d('[data-add]').textContent=n?`✔ 선택한 ${n}과목 추가`:'추가할 과목을 골라 주세요'; $d('[data-add]').disabled=!n; };
+  const draw=()=>{
+    $d('.sh-b').innerHTML=order.map(i=>[ocrResult[i],i]).map(([r,i])=>`<div class="sh-i${r.on?'':' off'}" data-i="${i}"><div class="sh-r"><input type="checkbox" data-k="on" ${r.on?'checked':''} aria-label="${esc(r.name)} 추가할지 선택"><button type="button" class="sh-n" aria-expanded="${open===i}"><span><b>${esc(r.name)}</b><small>${sub(r)}</small><i class="sh-w">${flag(r)}</i></span><span class="v5-chev" aria-hidden="true"></span></button></div>${open===i?
+      `<div class="sh-e"><label>과목명<input data-k="name" value="${esc(r.name)}"></label><div class="sh-d" role="group" aria-label="요일">${DAYS.map(d=>`<label><input type="checkbox" data-k="day" data-d="${d}" ${r.days.includes(d)?'checked':''}><span>${d}</span></label>`).join('')}</div>
+      <div class="sh-t"><label>시작<input type="time" data-k="s" value="${mm2t(r.s)}" step="300"></label><label>끝<input type="time" data-k="e" value="${mm2t(r.e)}" step="300"></label></div>
+      <label>건물<select data-k="b"><option value="">모름</option>${realB.map(k=>`<option ${k===r.b?'selected':''}>${k}</option>`).join('')}</select></label><p class="hint">읽은 글자: ${esc(r.raw||'없음')}</p></div>`:''}</div>`).join('');
+    count();
+  };
+  const say=t=>{$d('#v5ShMsg').textContent=t;};
+  const show=()=>{ open=-1; const bad=r=>why(r).some(w=>!/정의관/.test(w)), nb=ocrResult.filter(bad).length, nw=ocrResult.filter(r=>why(r).length).length, poor=nb>ocrResult.length/2;
+    order=ocrResult.map((_,i)=>i).sort((a,b)=>(why(ocrResult[b]).length?1:0)-(why(ocrResult[a]).length?1:0)||a-b);
+    $d('#v5ShT').textContent=poor?'사진을 잘 못 읽은 것 같아요':'이 시간표를 추가할까요?';
+    say(poor?'원본 캡처로 다시 올리거나, 사진과 비교해 고친 뒤 추가하세요.':`${ocrResult.length}과목을 읽었어요. ${nw?`표시된 ${nw}과목은 눌러서 확인하세요.`:'올린 사진과 같은지 확인하세요.'}`); $d('.sh-pic img').src=$('#ttPreview').src; $d('.sh-pic').hidden=$('#ttPreview').hidden; draw(); if(!dlg.open) dlg.showModal(); $d('.sh-b').scrollTop=0; };
+  dlg.addEventListener('click',e=>{
+    if(e.target===dlg||e.target.closest('.sh-x,[data-x]')) return dlg.close();
+    if(e.target.closest('.sh-pic')) return $('.v5-thumb').click();
+    const n=e.target.closest('.sh-n'); if(n){ const i=+n.closest('.sh-i').dataset.i; open=open===i?-1:i; draw(); const it=$d(`.sh-i[data-i="${i}"]`); it.querySelector('.sh-n').focus({preventScroll:true}); it.scrollIntoView({block:'nearest'}); return; }
+    if(e.target.closest('[data-add]')){ const add=ocrResult.filter(r=>r.on&&r.days.length&&r.name); if(!add.length) return;
+      TT.courses.push(...add.map(r=>({id:uid(),name:r.name,days:r.days,s:r.s,e:Math.max(r.e,r.s+10),b:r.b}))); saveTT(); TT.day=add[0].days[0]; dlg.close(); $('#ocrBox').hidden=true; skipB.clear(); renderTT();
+      $('#ttImgHint').textContent=`캡처에서 ${add.length}과목을 추가했어요.`; }
+  });
+  dlg.addEventListener('change',e=>{ const k=e.target.dataset.k, it=e.target.closest('.sh-i'); if(!k||!it) return; const i=+it.dataset.i, r=ocrResult[i];
+    if(k==='on'){ r.on=e.target.checked; it.classList.toggle('off',!r.on); return count(); }
+    if(k==='name') r.name=e.target.value.trim(); else if(k==='day') r.days=DAYS.filter(d=>it.querySelector(`[data-d="${d}"]`).checked);
+    else if(k==='s'||k==='e'){ const [h,m]=e.target.value.split(':').map(Number); if(Number.isFinite(h)) r[k]=h*60+m; }
+    else if(k==='b'){ r.b=e.target.value||null; r.amb=false; const l=r.raw&&r.b?learnAlias(r.raw,r.b):null; if(l){ say(`기억했어요. 다음부터 이 강의실은 ${r.b}(으)로 알아볼게요.`); ocrResult.forEach((o,j)=>{ if(j!==i&&!o.b&&o.raw&&aliasKey(o.raw).includes(l)) o.b=r.b; }); } }
+    dlg.querySelectorAll('.sh-i').forEach(x=>{ const o=ocrResult[+x.dataset.i]; x.querySelector('b').textContent=o.name||'(과목명 없음)'; x.querySelector('small').innerHTML=sub(o); x.querySelector('.sh-w').innerHTML=flag(o); }); count(); });
+  renderOcrReview=function(){
+    if(!ocrResult.length){ $('#ocrReview').innerHTML=''; if(dlg.open) dlg.close(); return; }
+    $('#ocrStatus').textContent=`수업 ${ocrResult.length}과목을 읽었어요. 아직 추가하지 않았어요.`;
+    $('#ocrReview').innerHTML='<button type="button" class="btn" id="ocrOpen">읽은 수업 보기</button>'; $('#ocrOpen').onclick=show; show();
+  };
+})();
+
+// 등록한 수업: 접어 두고 과목 수만. 누르면 건물 바꾸기·삭제
+(function(){
+  const tb=document.getElementById('ttTable'); if(!tb) return; tb.hidden=true;
+  const wrap=document.createElement('div'); wrap.id='v5Courses'; tb.after(wrap); let open=false;
+  renderCourseTable=function(){
+    const rows=[...TT.courses].sort((x,y)=>DAYS.indexOf(x.days[0])-DAYS.indexOf(y.days[0])||x.s-y.s), miss=rows.filter(c=>!c.b).length;
+    if(!rows.length){ open=false; wrap.innerHTML='<p class="hint">아직 수업이 없어요.</p>'; return; }
+    wrap.innerHTML=`<button type="button" class="v5-ttbtn" aria-expanded="${open}" aria-controls="v5CourseList"><span>📚 등록한 수업 ${rows.length}과목${miss?` <em>건물 미등록 ${miss}</em>`:''}</span><span class="v5-chev" aria-hidden="true"></span></button><div id="v5CourseList" class="v5-ttbox" ${open?'':'hidden'}>`+rows.map(c=>
+      `<div class="v5-c"><span><b>${esc(c.name)}</b><small>${c.days.join('·')} ${hm(c.s)}–${hm(c.e)}</small></span><select data-b="${c.id}" aria-label="${esc(c.name)} 건물"><option value="">건물 미등록</option>${realB.map(k=>`<option ${k===c.b?'selected':''}>${k}</option>`).join('')}</select><button type="button" data-del="${c.id}" aria-label="${esc(c.name)} 삭제">✕</button></div>`).join('')+'</div>';
+    wrap.querySelector('.v5-ttbtn').onclick=()=>{ open=!open; renderCourseTable(); wrap.querySelector('.v5-ttbtn').focus({preventScroll:true}); };
+    wrap.querySelectorAll('select[data-b]').forEach(s=>s.onchange=()=>{TT.courses.find(c=>c.id===s.dataset.b).b=s.value||null;saveTT();renderTT();});
+    wrap.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{TT.courses=TT.courses.filter(c=>c.id!==b.dataset.del);saveTT();renderTT();});
+  };
 })();
 
 </script>
