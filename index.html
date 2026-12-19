@@ -959,7 +959,7 @@ function render(){
   if($('#from').value!=='__search')prevSel.from=$('#from').value; if($('#to').value!=='__search')prevSel.to=$('#to').value;
   $('#timeLabel').textContent=cond==='arrive'?'도착 희망 시각':cond==='depart'?'출발 희망 시각':'희망 시각';
   const missing=[!from&&'출발 장소',!to&&'도착 장소',!day&&'요일',!cond&&'시간 조건',!$('#time').value&&'시각'].filter(Boolean);
-  if(missing.length){ $('#summary').innerHTML=`${missing.join(' · ')}을(를) 고르면 결과가 나와요<small>위의 예시 버튼(예: 터미널 → 창조관 10시 수업)을 누르면 한 번에 채워져요.</small>`;
+  if(missing.length){ $('#summary').innerHTML=`${missing.join(' · ')}을(를) 고르면 결과가 나와요<small>두 곳만 고르면 지금 출발하는 기준으로 바로 비교해 드려요.</small>`;
     $('#cards').innerHTML=''; renderGlance([]); drawStreetMap(from,to); drawMap(from.startsWith('b:')?from.slice(2):null,to.startsWith('b:')?to.slice(2):null); window.__last=null; $('#logBtn').disabled=true; renderLog(); return; }
   const gps=from===GPS ? currentPosition.coords : null;
   const comparisonOrigin=gps ? nearbyOrigin.value : from;
